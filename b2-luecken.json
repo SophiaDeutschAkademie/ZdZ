@@ -1246,5 +1246,629 @@
    "vor allem",
    "besonders"
   ]
+ },
+ {
+  "unit": "09",
+  "gap": 1,
+  "cat": "A5",
+  "item": "vorausgesetzt (Bedingung + Hauptsatz)",
+  "answer": "vorausgesetzt",
+  "options": [
+   "es sei denn",
+   "vorausgesetzt",
+   "abgesehen davon",
+   "geschweige denn"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 2,
+  "cat": "A8",
+  "item": "geradezu (Steigerung: man könnte fast sagen)",
+  "answer": "geradezu",
+  "options": [
+   "keineswegs",
+   "kaum",
+   "geradezu",
+   "vergeblich"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 3,
+  "cat": "A6",
+  "item": "solange (gleiche Dauer: klingt, solange Luft strömt)",
+  "answer": "solange",
+  "options": [
+   "solange",
+   "bis",
+   "ehe",
+   "sodass"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 4,
+  "cat": "D2",
+  "item": "aus etwas wird etwas (Verwandlung)",
+  "answer": "Aus",
+  "options": [
+   "Mit",
+   "Bei",
+   "Nach",
+   "Aus"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 5,
+  "cat": "D5",
+  "item": "die Wahl fällt auf",
+  "answer": "fiel",
+  "options": [
+   "traf",
+   "fiel",
+   "kam",
+   "stieß"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 6,
+  "cat": "D2",
+  "item": "liegen an + Dat. (Ursache)",
+  "answer": "am",
+  "options": [
+   "am",
+   "im",
+   "beim",
+   "vom"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 7,
+  "cat": "D4",
+  "item": "dienen als (gedient vs. verdient/bedient)",
+  "answer": "gedient",
+  "options": [
+   "verdient",
+   "bedient",
+   "gehandelt",
+   "gedient"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 8,
+  "cat": "A6",
+  "item": "zunächst (erste Phase)",
+  "answer": "zunächst",
+  "options": [
+   "zuletzt",
+   "seither",
+   "zunächst",
+   "längst"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 9,
+  "cat": "B12",
+  "item": "Partizip II als Objektsprädikativ: gedrückt halten",
+  "answer": "gedrückt",
+  "options": [
+   "drücken",
+   "gedrückt",
+   "gedruckt",
+   "drückend"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 10,
+  "cat": "A6",
+  "item": "inzwischen (Veränderung bis jetzt, mit Präsens)",
+  "answer": "inzwischen",
+  "options": [
+   "inzwischen",
+   "damals",
+   "zuvor",
+   "neulich"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 11,
+  "cat": "E4",
+  "item": "umso + Komparativ (ohne je)",
+  "answer": "Umso",
+  "options": [
+   "Je",
+   "Genauso",
+   "Zu",
+   "Umso"
+  ]
+ },
+ {
+  "unit": "09",
+  "gap": 12,
+  "cat": "C5",
+  "item": "worum es jemandem geht (indirekte Frage mit wo(r)-)",
+  "answer": "worum",
+  "options": [
+   "worauf",
+   "wofür",
+   "worum",
+   "woran"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 1,
+  "cat": "C1",
+  "item": "mitten in/im (vs. inmitten + Gen.)",
+  "answer": "mitten",
+  "options": [
+   "inmitten",
+   "mittels",
+   "mitten",
+   "mitsamt"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 2,
+  "cat": "D7",
+  "item": "etwas hat Methode",
+  "answer": "Methode",
+  "options": [
+   "Methode",
+   "Ordnung",
+   "Technik",
+   "Weise"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 3,
+  "cat": "A4",
+  "item": "weshalb (weiterführender Nebensatz: Folge)",
+  "answer": "weshalb",
+  "options": [
+   "obwohl",
+   "weshalb",
+   "indem",
+   "wozu"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 4,
+  "cat": "D2",
+  "item": "beitragen zu → dazu",
+  "answer": "dazu",
+  "options": [
+   "dafür",
+   "daran",
+   "darauf",
+   "dazu"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 5,
+  "cat": "A8",
+  "item": "selbst (= sogar) vor dem Nomen",
+  "answer": "selbst",
+  "options": [
+   "höchstens",
+   "kaum",
+   "selbst",
+   "bloß"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 6,
+  "cat": "D5",
+  "item": "eine Erklärung lautet",
+  "answer": "lautet",
+  "options": [
+   "lautet",
+   "bedeutet",
+   "nennt",
+   "spricht"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 7,
+  "cat": "C3",
+  "item": "beides (Neutrum Singular, zwei Aussagen)",
+  "answer": "beides",
+  "options": [
+   "beide",
+   "beiden",
+   "jeder",
+   "beides"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 8,
+  "cat": "A8",
+  "item": "spätestens (Grenze: hier auf jeden Fall)",
+  "answer": "Spätestens",
+  "options": [
+   "Mindestens",
+   "Spätestens",
+   "Wenigstens",
+   "Strengstens"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 9,
+  "cat": "D6",
+  "item": "angebracht (vs. auf-/unter-/beigebracht)",
+  "answer": "angebracht",
+  "options": [
+   "aufgebracht",
+   "untergebracht",
+   "angebracht",
+   "beigebracht"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 10,
+  "cat": "C1",
+  "item": "mithilfe + Gen. (Mittel)",
+  "answer": "mithilfe",
+  "options": [
+   "trotz",
+   "mithilfe",
+   "zugunsten",
+   "inmitten"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 11,
+  "cat": "D7",
+  "item": "sich etwas gefallen lassen",
+  "answer": "gefallen",
+  "options": [
+   "auffallen",
+   "ausfallen",
+   "zufallen",
+   "gefallen"
+  ]
+ },
+ {
+  "unit": "10",
+  "gap": 12,
+  "cat": "A5",
+  "item": "Sollten Sie … (Bedingung ohne wenn)",
+  "answer": "Sollten",
+  "options": [
+   "Sollten",
+   "Hätten",
+   "Wären",
+   "Dürften"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 1,
+  "cat": "A2",
+  "item": "wer auch immer (verallgemeinernd)",
+  "answer": "immer",
+  "options": [
+   "ständig",
+   "immer",
+   "stets",
+   "jederzeit"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 2,
+  "cat": "E1",
+  "item": "darum als Korrelat (bitten um + zu-Infinitiv)",
+  "answer": "darum",
+  "options": [
+   "darum",
+   "dafür",
+   "daran",
+   "davon"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 3,
+  "cat": "B14",
+  "item": "sein + zu-Infinitiv bei trennbarem Verb: freizuhalten",
+  "answer": "freizuhalten",
+  "options": [
+   "zu freihalten",
+   "freihaltend",
+   "freihalten",
+   "freizuhalten"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 4,
+  "cat": "D5",
+  "item": "auf Kosten + Gen.",
+  "answer": "Kosten",
+  "options": [
+   "Preis",
+   "Gebühr",
+   "Kosten",
+   "Wert"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 5,
+  "cat": "A5",
+  "item": "wenn … schon …, … wenigstens",
+  "answer": "schon",
+  "options": [
+   "selten",
+   "kaum",
+   "nie",
+   "schon"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 6,
+  "cat": "D4",
+  "item": "ebenfalls (vs. jedenfalls, allenfalls, keinesfalls)",
+  "answer": "ebenfalls",
+  "options": [
+   "jedenfalls",
+   "ebenfalls",
+   "allenfalls",
+   "keinesfalls"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 7,
+  "cat": "A8",
+  "item": "offenbar (Schluss aus dem Augenschein)",
+  "answer": "offenbar",
+  "options": [
+   "vergeblich",
+   "keineswegs",
+   "offenbar",
+   "andernfalls"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 8,
+  "cat": "D1",
+  "item": "zur Wahl stehen",
+  "answer": "stehen",
+  "options": [
+   "stehen",
+   "liegen",
+   "geben",
+   "halten"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 9,
+  "cat": "A6",
+  "item": "neuerdings (+ Präsens; vs. neulich)",
+  "answer": "Neuerdings",
+  "options": [
+   "Neulich",
+   "Einst",
+   "Vorhin",
+   "Neuerdings"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 10,
+  "cat": "D2",
+  "item": "bestehen auf + Dat.",
+  "answer": "bestehen",
+  "options": [
+   "entstehen",
+   "verstehen",
+   "bestehen",
+   "gestehen"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 11,
+  "cat": "E4",
+  "item": "als je zuvor (vs. wie nie zuvor)",
+  "answer": "je",
+  "options": [
+   "nie",
+   "je",
+   "kaum",
+   "erst"
+  ]
+ },
+ {
+  "unit": "11",
+  "gap": 12,
+  "cat": "A8",
+  "item": "bloß in der Warnung (bloß nicht)",
+  "answer": "bloß",
+  "options": [
+   "bloß",
+   "etwa",
+   "wohl",
+   "denn"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 1,
+  "cat": "A6",
+  "item": "ursprünglich (Herkunft vs. heute)",
+  "answer": "ursprünglich",
+  "options": [
+   "vorübergehend",
+   "nachträglich",
+   "künftig",
+   "ursprünglich"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 2,
+  "cat": "D4",
+  "item": "belegt (= nachgewiesen) vs. behauptet/erfunden",
+  "answer": "Belegt",
+  "options": [
+   "Behauptet",
+   "Belegt",
+   "Erfunden",
+   "Verboten"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 3,
+  "cat": "B1",
+  "item": "Konjunktiv I Perfekt im dass-Satz (Distanz): habe",
+  "answer": "habe",
+  "options": [
+   "habe",
+   "sei",
+   "werde",
+   "würde"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 4,
+  "cat": "D5",
+  "item": "hervorgehen aus",
+  "answer": "geht",
+  "options": [
+   "läuft",
+   "stellt",
+   "geht",
+   "nimmt"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 5,
+  "cat": "D6",
+  "item": "gelangen (vs. er-/ver-/belangen)",
+  "answer": "gelangten",
+  "options": [
+   "erlangten",
+   "verlangten",
+   "gelangten",
+   "belangten"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 6,
+  "cat": "A2",
+  "item": "zugegeben (Einräumung am Satzanfang)",
+  "answer": "Zugegeben",
+  "options": [
+   "Angenommen",
+   "Zugegeben",
+   "Vorausgesetzt",
+   "Ausgenommen"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 7,
+  "cat": "E4",
+  "item": "eher … als (Bevorzugung)",
+  "answer": "eher",
+  "options": [
+   "weniger",
+   "kaum",
+   "ebenso",
+   "eher"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 8,
+  "cat": "D4",
+  "item": "sich einig sein (vs. einzig/einzeln/einheitlich)",
+  "answer": "einig",
+  "options": [
+   "einig",
+   "einzig",
+   "einzeln",
+   "einheitlich"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 9,
+  "cat": "E4",
+  "item": "doppelt so viele wie",
+  "answer": "doppelt",
+  "options": [
+   "mehr",
+   "gleich",
+   "mal",
+   "doppelt"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 10,
+  "cat": "A6",
+  "item": "weiterhin (Fortdauer)",
+  "answer": "weiterhin",
+  "options": [
+   "seither",
+   "weiterhin",
+   "damals",
+   "neulich"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 11,
+  "cat": "A2",
+  "item": "so + Adjektiv … auch (konzessiv)",
+  "answer": "auch",
+  "options": [
+   "noch",
+   "doch",
+   "auch",
+   "nur"
+  ]
+ },
+ {
+  "unit": "12",
+  "gap": 12,
+  "cat": "E5",
+  "item": "es bleiben + Nominativ Plural (Kongruenz)",
+  "answer": "bleiben",
+  "options": [
+   "bleiben",
+   "bleibt",
+   "geblieben",
+   "bleibe"
+  ]
  }
 ]
