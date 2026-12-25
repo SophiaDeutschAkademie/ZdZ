@@ -1,0 +1,272 @@
+/* Zwischen den Zeilen 선생님용. 형식과 고치는 방법은 README의 「선생님용」에 있습니다.
+ *
+ * - 학습 포탈 관리자 화면의 「SODA 선생님용 · ZdZ」 버튼이 목차를 ?lehrer=1로 엽니다. 각 페이지의 짧은 스크립트(zl-boot)가 그 표시를
+ *   이 탭(sessionStorage 'zdz:lehrer')에 남기고, 표시가 있을 때만 이 파일을 불러옵니다. 학생 화면은 이 파일을 받지 않습니다.
+ * - 자료(lehrer/<텍스트 이름>.bin)는 잠겨 있습니다. 열쇠는 관리자 화면이 선생님 통과 로그인(localStorage 'soda-portal:session'의 t:1)에
+ *   넣어 두는 zk입니다. 열쇠가 없거나 맞지 않으면 학생용과 같은 화면에 「선생님 확인 안 됨」만 보입니다.
+ * - 텍스트 페이지에는 Text 다음에 Explikation 화면이 하나 더 생깁니다. 문장마다 독일어(빈칸에는 정답) · 직역 · 번역 세 줄이고,
+ *   밑줄이 있는 말에 마우스를 올리면 학생에게 전할 설명이 나옵니다. Text · Aufgaben · Grammatik은 학생용 그대로입니다. */
+(function () {
+  'use strict';
+  var D = document, B = D.body, ZL = window.ZL || (window.ZL = {});
+  if (ZL.run) return; ZL.run = 1;
+  var HERE = (D.currentScript && D.currentScript.src || '').replace(/[^\/]*$/, '');
+  function $(s, r) { return (r || D).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }
+
+  /* ---------- 선생님 확인과 자료 열기 ---------- */
+  function key() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem('soda-portal:session') || 'null'); } catch (e) {}
+    return s && s.v === 1 && s.t === 1 && s.exp > Date.now() && typeof s.zk === 'string' ? s.zk : '';
+  }
+  function bytes(b) { var s = atob(b), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  async function load(name) {
+    var k = await crypto.subtle.importKey('raw', bytes(key()), 'AES-GCM', false, ['decrypt']);
+    var r = await fetch(HERE + name + '.bin', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    var f = new Uint8Array(await r.arrayBuffer());
+    var p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: f.subarray(0, 12), additionalData: new TextEncoder().encode('zdz-lehrer|' + name) }, k, f.subarray(12));
+    return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+  function badge(ok, tip) {
+    var b = $('.le-badge') || D.createElement('em');
+    b.className = 'le-badge' + (ok ? '' : ' x'); b.textContent = ok ? '선생님용' : '선생님 확인 안 됨'; b.title = tip;
+    if (!b.parentNode) $('.brand').appendChild(b);
+  }
+  var FAIL = '학생용 화면입니다. 학습 포탈 관리자 화면의 「SODA 선생님용」에 있는 ZdZ 버튼으로 다시 여십시오.';
+  function css() {
+    return new Promise(function (go) {
+      var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = HERE + 'lehrer.css'; l.onload = l.onerror = go; D.head.appendChild(l);
+    });
+  }
+
+  /* ---------- 문장 한 줄 만들기 ---------- */
+  var LET = /[A-Za-zÀ-ÖØ-öø-ÿ0-9]/, T = null, GAP = window.DATA && window.DATA.t1 || {}, ABC = 'abcdefgh';
+  /* 낱말 자리 찾기: 떨어져 있는 말은 'warte … auf'처럼 ' … '로 잇고, 같은 말이 여러 번 나오면 'die#2'처럼 몇 번째인지 적습니다. 못 찾으면 null */
+  function spots(de, pat) {
+    var out = [], from = 0, ok = String(pat).split(' … ').every(function (p) {
+      var m = /^([\s\S]*?)(?:#(\d+))?$/.exec(p), w = m[1], k = m[2] ? +m[2] : 1, at = m[2] ? -1 : from - 1;
+      if (!w) return false;
+      while (k > 0) {
+        at = de.indexOf(w, at + 1);
+        if (at < 0) return false;
+        if ((at && LET.test(de.charAt(at - 1)) && LET.test(w.charAt(0))) || (LET.test(de.charAt(at + w.length)) && LET.test(w.charAt(w.length - 1)))) continue;
+        k--;
+      }
+      out.push([at, at + w.length]); from = at + w.length;
+      return true;
+    });
+    return ok ? out : null;
+  }
+  /* 독일어 줄: 설명이 있는 말(.le-w)과 빈칸의 정답(.le-g)을 표시합니다. 둘이 겹치면 겹친 자리는 두 표시를 함께 가집니다 */
+  function german(x) {
+    var d = x.d, at = [], out = '', i, j, c;
+    for (i = 0; i <= d.length; i++) at.push(null);
+    (x.w || []).forEach(function (w, n) { (spots(d, w[1]) || []).forEach(function (r) { for (i = r[0]; i < r[1]; i++) at[i] = [n, 0]; }); });
+    (x.g || []).forEach(function (g) { for (i = g[1]; i < g[2]; i++) at[i] = [at[i] ? at[i][0] : -1, g[0]]; });
+    function same(a, b) { return a === b || (a && b && a[0] === b[0] && a[1] === b[1]); }
+    for (i = 0; i < d.length; i = j) {
+      c = at[i]; for (j = i + 1; j < d.length && same(at[j], c);) j++;
+      if (!c) { out += esc(d.slice(i, j)); continue; }
+      out += '<span class="' + (c[0] >= 0 ? 'le-w ' + (x.w[c[0]][0] === 'n' ? 'n' : 'g') : '') + (c[1] ? ' le-g' + (j - i < 24 ? ' nb' : '') : '') + '" tabindex="0"' + (c[0] >= 0 ? ' data-w="' + c[0] + '"' : '') + (c[1] ? ' data-g="' + c[1] + '"' : '') + '>' +
+        (c[1] ? '<i aria-hidden="true">' + c[1] + '</i>' : '') + esc(d.slice(i, j)) + '</span>';
+    }
+    return out;
+  }
+  /* 직역: 묶음 사이의 빗금과 [완료] 같은 표시를 흐리게 */
+  function literal(t) {
+    return esc(t).replace(/~/g, '~\u2060').replace(/(\S)\(/g, '$1\u2060(').replace(/\[[^\]]+\]/g, '<span class="le-m">$&</span>').replace(/ \/ /g, '\u00a0<span class="le-sl">/</span> ');
+  }
+  function two(x) {
+    return '<p class="le-ln le-l"><b>직역</b><span class="le-tx">' + literal(x.l) + '</span></p><p class="le-ln le-k"><b>번역</b><span class="le-tx">' + esc(x.k) + '</span></p>';
+  }
+  var notes = {};
+  function chips(x) {
+    var m = (x.m || []).filter(function (n) { return notes[n]; });
+    return m.length ? '<p class="le-gr"><b>문법 해설</b>' + m.map(function (n) {
+      return '<button type="button" class="' + notes[n].className + '" data-n="' + n + '" title="' + esc($('b', notes[n]).textContent) + '" aria-label="문법 해설 ' + n + '번 보기">' + n + '</button>';
+    }).join('') + '</p>' : '';
+  }
+  /* 지금 본문(빈칸에는 정답). 본문을 고치고 자료를 고치지 않은 문장에는 알림을 붙입니다 */
+  function norm(t) { return t.replace(/\s+/g, ' ').trim(); }
+  var body = '';
+  function bodyText() {
+    var c = $('#v2 .body').cloneNode(true);
+    $$('.gap', c).forEach(function (g) { g.textContent = $('.ga', g).textContent; });
+    return norm(c.textContent);
+  }
+  function row(n) {
+    var x = T.s[n];
+    return '<article class="le-s" data-n="' + n + '"><div class="le-no" aria-hidden="true">' + n + '</div><div class="le-bd"><p class="le-de" lang="de">' + german(x) + '</p>' + two(x) +
+      (body.indexOf(norm(x.d)) < 0 ? '<p class="le-old">본문에서 바뀐 문장입니다. 이 자료도 고쳐야 합니다.</p>' : '') + chips(x) + '</div></article>';
+  }
+
+  /* 「직역에 쓴 표시」: 이 텍스트의 직역에 나오는 표시만 설명합니다 */
+  function legend() {
+    var t = Object.keys(T.s).map(function (n) { return T.s[n].l; }).join(' '), pre = [], par = [], out = [];
+    function has(m) { return t.indexOf(m) >= 0; }
+    (t.match(/\[[a-zäöüß]+\]/g) || []).forEach(function (m) {
+      if (m === '[es]' || m === '[sich]') return;
+      var to = /^\[(ja|doch|mal|eben|halt|denn|bloß|etwa|ruhig|aber|vielleicht|wohl|schon|eigentlich|nur|auch)\]$/.test(m) ? par : pre;
+      if (to.indexOf(m) < 0) to.push(m);
+    });
+    function list(x) { return x.slice(0, 4).join(' ') + (x.length > 4 ? ' 등' : ''); }
+    [['[완료]', 'haben 또는 sein의 자리입니다. 뜻은 과거분사에 담았습니다.'],
+     ['[수동]', 'werden의 자리입니다. ‘~되다’라는 뜻은 과거분사에 담았습니다.'],
+     ['[미래]', 'werden의 자리입니다. 뜻은 뒤의 부정사에 담았습니다.'],
+     ['[추측]', 'werden의 자리입니다. ‘아마 ~일 것이다’라는 뜻은 뒤의 부정사에 담았습니다.'],
+     ['[가정]', 'würde의 자리입니다. 뜻은 뒤의 부정사에 담았습니다.'],
+     ['[가정·완료]', 'hätte 또는 wäre의 자리입니다. 일어나지 않은 지난 일을 가정합니다.'],
+     ['(가정)', '접속법 2식 동사입니다.'],
+     ['(간접화법)', '남의 말이나 생각을 전하는 접속법 동사입니다.'],
+     ['[부정]', 'kein의 자리입니다. 뒤의 명사를 부정합니다.'],
+     ['(안)', 'nichts, niemand, kaum, nie처럼 그 자체로 부정하는 말입니다.'],
+     [['[sich]', '[es]'].filter(has).join(' '), '따로 옮길 뜻이 없는 말입니다.', 1],
+     [list(pre), '동사에서 떨어져 나간 말입니다. 뜻은 앞의 동사에 담았습니다.', 1],
+     [list(par), '말하는 사람의 느낌을 더하는 말입니다. 느낌은 낱말 설명에 적었습니다.', 1],
+     ['(여성)', '여성을 가리키는 명사입니다.']
+    ].forEach(function (x) { if (x[0] && (x[2] || has(x[0]))) out.push('<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'); });
+    return out.join('');
+  }
+
+  /* ---------- 화면 ---------- */
+  var V, tab;
+  function build() {
+    var t = T.s[0] || { d: $('#v2 h2').textContent, l: '', k: '' };
+    V.innerHTML = '<div class="le-s le-hd" data-n="0"><h2 class="le-de" lang="de">' + german(t) + '</h2>' + (t.l ? two(t) : '') + '</div>' +
+      '<div class="le-bar"><p class="le-key"><span class="le-w g">문법</span><span class="le-w n">뉘앙스 · 비슷한 말</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
+      '<div class="le-tg" role="group" aria-label="줄 가리기"><button type="button" data-m="l" aria-pressed="false">직역 가리기</button><button type="button" data-m="k" aria-pressed="false">번역 가리기</button></div>' +
+      '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + '<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
+      T.p.map(function (p) { var h = '', n; for (n = p[1]; n <= p[2]; n++) h += row(n); return '<div class="le-p' + (p[0] === 'q' ? ' q' : '') + '">' + h + '</div>'; }).join('') +
+      '<div class="le-note"><h3>직역에 쓴 표시</h3><p>직역은 독일어 단어 순서를 그대로 따랐고, 낱말 묶음을 / 로 나눴습니다. 주문장의 동사는 ‘~습니다’로, 부문장 끝의 동사와 부정사는 기본형 ‘~다’로 적었습니다.</p><dl>' + legend() + '</dl></div>';
+  }
+  function show() {
+    $$('.view').forEach(function (v) { v.hidden = v !== V; });
+    $$('.vtabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b === tab)); });
+    B.classList.add('le-on'); var p = $('#prt'); if (p) p.title = '이 화면의 독일어 · 직역 · 번역을 인쇄합니다. 가린 줄은 빠집니다';
+    try { history.replaceState(null, '', '#ve'); } catch (e) {}
+  }
+  var PRT = $('#prt') ? $('#prt').title : '';
+  function tabs() {
+    var nav = $('.vtabs'), at = $('.vtabs [data-v="v2"]');
+    tab = D.createElement('button'); tab.type = 'button'; tab.lang = 'de'; tab.dataset.v = 've'; tab.textContent = 'Explikation'; tab.setAttribute('aria-selected', 'false');
+    nav.insertBefore(tab, at.nextSibling); nav.classList.add('le-tabs');
+    V = D.createElement('section'); V.className = 'view le'; V.id = 've'; V.hidden = true;
+    $('#v2').parentNode.insertBefore(V, $('#v2').nextSibling);
+    nav.addEventListener('click', function (e) { /* 다른 탭은 페이지의 스크립트가 엽니다. 여기서는 Explikation을 열고 닫기만 합니다 */
+      var b = e.target.closest('button'); if (!b) return;
+      if (b === tab) { show(); window.scrollTo(0, 0); return; }
+      V.hidden = true; tab.setAttribute('aria-selected', 'false'); B.classList.remove('le-on'); if ($('#prt')) $('#prt').title = PRT;
+    });
+  }
+
+  /* 직역 · 번역 가리기: 이 탭에서 다른 텍스트로 옮겨도 그대로 둡니다 */
+  function mask(k, on) {
+    V.classList.toggle('no-' + k, on);
+    var b = $('.le-tg [data-m="' + k + '"]', V);
+    b.setAttribute('aria-pressed', String(on)); b.textContent = (k === 'l' ? '직역' : '번역') + (on ? ' 보이기' : ' 가리기');
+    $$('.le-' + k + '.open', V).forEach(function (p) { p.classList.remove('open'); });
+    $('.le-hint span', V).hidden = !(V.classList.contains('no-l') || V.classList.contains('no-k'));
+    ss('zdz:le-' + k, on ? '1' : '');
+  }
+
+  /* 문법 해설 번호: Grammatik 화면의 해설을 Text에서처럼 아래쪽 상자로 보여 줍니다 */
+  function noteBox() {
+    var box = D.createElement('div'), cur = 0;
+    box.hidden = true; box.setAttribute('role', 'dialog'); B.appendChild(box);
+    function close() { box.hidden = true; cur = 0; }
+    V.addEventListener('click', function (e) {
+      var b = e.target.closest('.le-gr button'); if (!b) return;
+      if (cur === b) { close(); return; }
+      var li = notes[b.dataset.n];
+      box.className = 'pop note ' + li.className; box.setAttribute('aria-label', '문법 해설 ' + b.dataset.n);
+      box.innerHTML = '<button type="button" class="x" aria-label="닫기">×</button><p class="ph">문법 ' + b.dataset.n + '</p>' + li.innerHTML;
+      box.hidden = false; box.scrollTop = 0; cur = b;
+    });
+    D.addEventListener('click', function (e) {
+      if (box.hidden || !e.target.closest) return;
+      if (e.target.closest('.x') && box.contains(e.target)) { close(); return; }
+      if (!box.contains(e.target) && !e.target.closest('.le-gr button')) close();
+    });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+
+  /* 설명 상자: 낱말 위에(자리가 없으면 아래에) 뜹니다. 떨어져 있는 말은 함께 표시합니다 */
+  function tips() {
+    var pop = D.createElement('div'), at = null, pin = false, timer = 0;
+    pop.className = 'le-pop'; pop.id = 'le-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true; B.appendChild(pop);
+    function word(t) { return t && t.closest ? t.closest('.le-de .le-w, .le-de .le-g') : null; }
+    function mates(w) { return w.dataset.w == null ? [w] : $$('[data-w="' + w.dataset.w + '"]', w.closest('.le-de')); }
+    function hide() {
+      clearTimeout(timer);
+      if (at) mates(at).forEach(function (x) { x.classList.remove('on'); x.removeAttribute('aria-describedby'); });
+      at = null; pin = false; pop.hidden = true;
+    }
+    function place(w, px) {
+      var rs = w.getClientRects(), r = rs[0], i;
+      if (px) for (i = 0; i < rs.length; i++) if (px.x >= rs[i].left - 2 && px.x <= rs[i].right + 2 && px.y >= rs[i].top - 4 && px.y <= rs[i].bottom + 4) r = rs[i];
+      var top = Math.max(0, $('.top').getBoundingClientRect().bottom), W = D.documentElement.clientWidth;
+      var pw = pop.offsetWidth, ph = pop.offsetHeight, cx = r.left + r.width / 2, x = Math.max(10, Math.min(cx - pw / 2, W - pw - 10));
+      var up = r.top - ph - 12 >= top || r.bottom + ph + 12 > window.innerHeight && r.top - top > window.innerHeight - r.bottom;
+      pop.classList.toggle('below', !up);
+      pop.style.left = x + window.pageXOffset + 'px';
+      pop.style.top = (up ? r.top - ph - 11 : r.bottom + 11) + window.pageYOffset + 'px';
+      pop.style.setProperty('--ax', Math.max(14, Math.min(cx - x, pw - 14)) + 'px');
+    }
+    function html(w) {
+      var h = '', g = GAP[w.dataset.g], x = w.dataset.w == null ? null : T.s[w.closest('.le-s').dataset.n].w[+w.dataset.w];
+      if (g) h += '<div class="le-pg"><p class="le-ph"><b lang="de">' + ABC[g.a] + ') ' + esc(g.o[g.a]) + '</b><span class="gp">빈칸 ' + w.dataset.g + ' 정답</span></p><p>' + esc(g.e) + '</p><p class="le-op" lang="de">' + g.o.map(function (o, i) { return i === g.a ? '' : '<span>' + ABC[i] + ') ' + esc(o) + '</span>'; }).join('') + '</p></div>';
+      if (x) h += '<div><p class="le-ph"><b lang="de">' + esc(x[1].replace(/#\d+/g, '')) + '</b><span class="' + (x[0] === 'n' ? 'n' : 'g') + '">' + (x[0] === 'n' ? '뉘앙스' : '문법') + '</span></p>' + (x[2] ? '<p>' + esc(x[2]) + '</p>' : '') +
+        (x[3] && x[3].length ? '<div class="le-syn"><h4>비슷한 말</h4><dl>' + x[3].map(function (y) { return '<dt lang="de">' + esc(y[0]) + '</dt><dd>' + esc(y[1]) + '</dd>'; }).join('') + '</dl></div>' : '') + '</div>';
+      return h;
+    }
+    function open(w, px) {
+      clearTimeout(timer);
+      if (at !== w) {
+        hide(); pop.innerHTML = html(w); pop.hidden = false; at = w;
+        mates(w).forEach(function (y) { y.classList.add('on'); y.setAttribute('aria-describedby', 'le-pop'); });
+      }
+      place(w, px);
+    }
+    V.addEventListener('mouseover', function (e) { var w = word(e.target); if (w && !pin) open(w, { x: e.clientX, y: e.clientY }); });
+    V.addEventListener('mouseout', function (e) { if (!word(e.target) || pin) return; clearTimeout(timer); timer = setTimeout(function () { if (!pin) hide(); }, 90); });
+    V.addEventListener('focusin', function (e) { var w = word(e.target); if (w && !pin && w.matches(':focus-visible')) open(w); });
+    V.addEventListener('focusout', function (e) { if (!pin && at && e.target === at) hide(); });
+    D.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.le-pop')) return;
+      var w = word(e.target);
+      if (!w) { hide(); return; }
+      if (pin && at && mates(at).indexOf(w) >= 0) { hide(); return; }
+      open(w, { x: e.clientX, y: e.clientY }); pin = true;
+    });
+    D.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hide();
+      else if ((e.key === 'Enter' || e.key === ' ') && word(e.target) === e.target) { e.preventDefault(); if (pin) hide(); else { open(e.target); pin = true; } }
+    });
+    window.addEventListener('resize', function () { if (at) place(at); });
+  }
+
+  /* ---------- 시작 ---------- */
+  async function text() {
+    var name = location.pathname.replace(/^.*\//, '').replace(/\.html$/, '');
+    if (!key()) { badge(false, FAIL); return; }
+    try { var r = await Promise.all([load(name), css()]); T = r[0]; } catch (e) { badge(false, FAIL); return; }
+    $$('#v4 .notes li').forEach(function (li) { notes[li.dataset.n] = li; });
+    badge(true, '선생님용 화면입니다. Explikation에 직역 · 번역 · 낱말 설명이 있습니다.');
+    body = bodyText(); tabs(); build(); tips(); noteBox();
+    V.addEventListener('click', function (e) {
+      var b = e.target.closest('.le-tg button'); if (b) { mask(b.dataset.m, b.getAttribute('aria-pressed') !== 'true'); return; }
+      var p = e.target.closest('.no-l .le-l, .no-k .le-k'); if (p) p.classList.toggle('open');
+    });
+    ['l', 'k'].forEach(function (k) { if (ss('zdz:le-' + k)) mask(k, true); });
+    if (ZL.h === '#ve') show();
+  }
+  function start() {
+    if ($('#v2')) text();
+    else css().then(function () { badge(!!key(), key() ? '선생님용 화면입니다. 텍스트를 열면 Explikation에 직역 · 번역 · 낱말 설명이 있습니다.' : FAIL); });
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
+})();
