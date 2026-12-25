@@ -139,7 +139,7 @@
   function build() {
     var t = T.s[0] || { d: $('#v2 h2').textContent, l: '', k: '' };
     V.innerHTML = '<div class="le-s le-hd" data-n="0"><h2 class="le-de" lang="de">' + german(t) + '</h2>' + (t.l ? two(t) : '') + '</div>' +
-      '<div class="le-bar"><p class="le-key"><span class="le-w g">문법</span><span class="le-w n">뉘앙스 · 비슷한 말</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
+      '<div class="le-bar"><p class="le-key"><span class="le-w g">문법</span><span class="le-w n">낱말 · 뉘앙스</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
       '<div class="le-tg" role="group" aria-label="줄 가리기"><button type="button" data-m="l" aria-pressed="false">직역 가리기</button><button type="button" data-m="k" aria-pressed="false">번역 가리기</button></div>' +
       '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + '<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
       T.p.map(function (p) { var h = '', n; for (n = p[1]; n <= p[2]; n++) h += row(n); return '<div class="le-p' + (p[0] === 'q' ? ' q' : '') + '">' + h + '</div>'; }).join('') +
@@ -210,19 +210,32 @@
     function place(w, px) {
       var rs = w.getClientRects(), r = rs[0], i;
       if (px) for (i = 0; i < rs.length; i++) if (px.x >= rs[i].left - 2 && px.x <= rs[i].right + 2 && px.y >= rs[i].top - 4 && px.y <= rs[i].bottom + 4) r = rs[i];
-      var top = Math.max(0, $('.top').getBoundingClientRect().bottom), W = D.documentElement.clientWidth;
+      var top = Math.max(0, $('.top').getBoundingClientRect().bottom), W = D.documentElement.clientWidth, H = window.innerHeight;
+      pop.classList.remove('two', 'three', 'keep', 'tight'); /* 내용이 길면 두 단으로, 그래도 넘치면 글씨를 줄입니다(핸드폰은 그대로) */
+      if (W >= 820 && pop.offsetHeight > 250 && $$('.le-syn', pop).length > 1) pop.classList.add('two', 'keep');
+      var room = Math.max(r.top - 12 - top, H - r.bottom - 14);
+      if (W >= 820 && pop.offsetHeight > room) pop.classList.remove('keep');
+      if (W >= 820 && pop.offsetHeight > room) pop.classList.add('tight');
+      if (W >= 1200 && pop.offsetHeight > room) pop.classList.add('three');
       var pw = pop.offsetWidth, ph = pop.offsetHeight, cx = r.left + r.width / 2, x = Math.max(10, Math.min(cx - pw / 2, W - pw - 10));
-      var up = r.top - ph - 12 >= top || r.bottom + ph + 12 > window.innerHeight && r.top - top > window.innerHeight - r.bottom;
+      var up = r.top - ph - 12 >= top;
       pop.classList.toggle('below', !up);
       pop.style.left = x + window.pageXOffset + 'px';
       pop.style.top = (up ? r.top - ph - 11 : r.bottom + 11) + window.pageYOffset + 'px';
       pop.style.setProperty('--ax', Math.max(14, Math.min(cx - x, pw - 14)) + 'px');
+      return up ? 0 : Math.max(0, Math.min(r.bottom + 11 + ph - H + 10, r.top - top - 12)); /* 아래로 넘친 만큼(낱말은 화면에 남게) */
     }
+    function list(h, c, L) {
+      return L && L.length ? '<div class="le-syn ' + c + '"><h4>' + h + '</h4><dl>' + L.map(function (y) { return '<dt lang="de">' + esc(y[0]) + '</dt><dd>' + esc(y[1]) + '</dd>'; }).join('') + '</dl></div>' : '';
+    }
+    function part(syn, ant, nu) { return list('비슷한 말', 'sy', syn) + list('반대말', 'an', ant) + (nu ? '<div class="le-syn nu"><h4>뉘앙스</h4><p>' + esc(nu) + '</p></div>' : ''); }
     function html(w) {
       var h = '', g = GAP[w.dataset.g], x = w.dataset.w == null ? null : T.s[w.closest('.le-s').dataset.n].w[+w.dataset.w];
       if (g) h += '<div class="le-pg"><p class="le-ph"><b lang="de">' + ABC[g.a] + ') ' + esc(g.o[g.a]) + '</b><span class="gp">빈칸 ' + w.dataset.g + ' 정답</span></p><p>' + esc(g.e) + '</p><p class="le-op" lang="de">' + g.o.map(function (o, i) { return i === g.a ? '' : '<span>' + ABC[i] + ') ' + esc(o) + '</span>'; }).join('') + '</p></div>';
-      if (x) h += '<div><p class="le-ph"><b lang="de">' + esc(x[1].replace(/#\d+/g, '')) + '</b><span class="' + (x[0] === 'n' ? 'n' : 'g') + '">' + (x[0] === 'n' ? '뉘앙스' : '문법') + '</span></p>' + (x[2] ? '<p>' + esc(x[2]) + '</p>' : '') +
-        (x[3] && x[3].length ? '<div class="le-syn"><h4>비슷한 말</h4><dl>' + x[3].map(function (y) { return '<dt lang="de">' + esc(y[0]) + '</dt><dd>' + esc(y[1]) + '</dd>'; }).join('') + '</dl></div>' : '') + '</div>';
+      if (x) {
+        var c = part(x[3], x[4], x[5]) + (x[6] || []).map(function (y) { return '<div class="le-sub"><p class="le-sh"><b lang="de">' + esc(y[0]) + '</b> ' + esc(y[1]) + '</p>' + part(y[2], y[3], y[4]) + '</div>'; }).join('');
+        h += '<div><p class="le-ph"><b lang="de">' + esc(x[1].replace(/#\d+/g, '')) + '</b><span class="' + (x[0] === 'n' ? 'n">낱말' : 'g">문법') + '</span></p>' + (x[2] ? '<p>' + esc(x[2]) + '</p>' : '') + (c ? '<div class="le-cols">' + c + '</div>' : '') + '</div>';
+      }
       return h;
     }
     function open(w, px) {
@@ -231,7 +244,11 @@
         hide(); pop.innerHTML = html(w); pop.hidden = false; at = w;
         mates(w).forEach(function (y) { y.classList.add('on'); y.setAttribute('aria-describedby', 'le-pop'); });
       }
-      place(w, px);
+      return place(w, px);
+    }
+    function hold(w, px) { /* 눌러서 연 설명: 다른 곳을 누를 때까지 남고, 아래로 넘치면 그만큼 화면을 내립니다 */
+      var over = open(w, px); pin = true;
+      if (over > 0) window.scrollBy({ top: over, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     V.addEventListener('mouseover', function (e) { var w = word(e.target); if (w && !pin) open(w, { x: e.clientX, y: e.clientY }); });
     V.addEventListener('mouseout', function (e) { if (!word(e.target) || pin) return; clearTimeout(timer); timer = setTimeout(function () { if (!pin) hide(); }, 90); });
@@ -242,11 +259,11 @@
       var w = word(e.target);
       if (!w) { hide(); return; }
       if (pin && at && mates(at).indexOf(w) >= 0) { hide(); return; }
-      open(w, { x: e.clientX, y: e.clientY }); pin = true;
+      hold(w, { x: e.clientX, y: e.clientY });
     });
     D.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') hide();
-      else if ((e.key === 'Enter' || e.key === ' ') && word(e.target) === e.target) { e.preventDefault(); if (pin) hide(); else { open(e.target); pin = true; } }
+      else if ((e.key === 'Enter' || e.key === ' ') && word(e.target) === e.target) { e.preventDefault(); if (pin) hide(); else hold(e.target); }
     });
     window.addEventListener('resize', function () { if (at) place(at); });
   }

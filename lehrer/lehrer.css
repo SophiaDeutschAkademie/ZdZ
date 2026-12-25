@@ -57,11 +57,27 @@ body:not(.marks) .le-gr{display:none}
 .le-ph span.n{background:#DDEBF9;color:#24507C}.le-ph span.gp{background:#E0F2E7;color:#1F6B40}
 .le-op{display:flex;flex-wrap:wrap;gap:.1em 1.1em;margin-top:.25em!important;font-family:var(--serif);color:#7A8591}
 .le-pg+div{margin-top:.65em;padding-top:.6em;border-top:1px solid var(--rule)}
-.le-syn{margin-top:.55em;padding-top:.5em;border-top:1px solid var(--rule)}
+.le-pop.two{width:min(54em,calc(100vw - 20px));max-width:none}
+.le-pop.two .le-cols{column-count:2;column-gap:2em;margin-top:.55em}
+.le-syn{margin-top:.55em;padding-top:.5em;border-top:1px solid var(--rule);break-inside:avoid}
 .le-syn h4{font:700 .78em/1.5 var(--sans);color:#7A8591;margin:0 0 .1em}
-.le-syn dl{display:grid;grid-template-columns:fit-content(44%) minmax(0,1fr);gap:.2em .9em;margin:0;font-size:.97em}
+.le-syn dl{display:grid;grid-template-columns:fit-content(42%) minmax(0,1fr);gap:.12em .85em;margin:0;font-size:.95em;line-height:1.6}
 .le-syn dt{font-family:var(--serif);font-weight:700;color:var(--accent);word-break:normal}
 .le-syn dd{margin:0;color:#3A4552}
+.le-syn.an h4,.le-syn.an dt{color:#94503F}
+.le-pop .le-syn.nu p{font-size:.95em;line-height:1.65;color:#3A4552}
+.le-sub{margin-top:.55em;padding-top:.5em;border-top:1px solid #CBD4DD}
+.le-pop .le-sh{font-size:.95em;line-height:1.6;color:#3A4552;break-after:avoid;break-inside:avoid}
+.le-sh b{font:700 1.06em/1.5 var(--serif);color:var(--ink);margin-right:.2em}
+.le-sub .le-syn{margin-top:.25em;padding-top:0;border-top:0}
+.le-pop.tight{padding:.55em .9em .65em;font-size:max(14.5px,calc(var(--fs)*.54));line-height:1.55}
+.le-pop.tight .le-syn dl,.le-pop.tight .le-syn.nu p,.le-pop.tight .le-sh{line-height:1.45}
+.le-pop.tight .le-syn,.le-pop.tight .le-sub{margin-top:.4em;padding-top:.3em}
+.le-pop.tight .le-sub .le-syn{margin-top:.1em;padding-top:0}
+.le-pop.two .le-cols>*:first-child{margin-top:0}
+.le-pop.keep .le-sub{break-inside:avoid}
+.le-pop.three{width:min(72em,calc(100vw - 20px))}
+.le-pop.three .le-cols{column-count:3}
 
 .le .le-note{margin-top:1.4em;padding:1em 1.3em;border:1px solid var(--rule);border-radius:12px;background:#F7F9FB;font:400 max(13px,.5em)/1.7 var(--sans);color:#3A4552}
 .le .le-note h3{font:700 1em/1.5 var(--sans);color:var(--ink);margin:0 0 .3em}
