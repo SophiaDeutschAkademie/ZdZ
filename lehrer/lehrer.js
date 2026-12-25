@@ -37,8 +37,9 @@
     if (!b.parentNode) $('.brand').appendChild(b);
   }
   var FAIL = '학생용 화면입니다. 학습 포탈 관리자 화면의 「SODA 선생님용」에 있는 ZdZ 버튼으로 다시 여십시오.';
+  var style = null;
   function css() {
-    return new Promise(function (go) {
+    return style = style || new Promise(function (go) {
       var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = HERE + 'lehrer.css'; l.onload = l.onerror = go; D.head.appendChild(l);
     });
   }
@@ -252,8 +253,7 @@
   /* ---------- 시작 ---------- */
   async function text() {
     var name = location.pathname.replace(/^.*\//, '').replace(/\.html$/, '');
-    if (!key()) { badge(false, FAIL); return; }
-    try { var r = await Promise.all([load(name), css()]); T = r[0]; } catch (e) { badge(false, FAIL); return; }
+    try { if (!key()) throw 0; var r = await Promise.all([load(name), css()]); T = r[0]; } catch (e) { await css(); badge(false, FAIL); return; }
     $$('#v4 .notes li').forEach(function (li) { notes[li.dataset.n] = li; });
     badge(true, '선생님용 화면입니다. Explikation에 직역 · 번역 · 낱말 설명이 있습니다.');
     body = bodyText(); tabs(); build(); tips(); noteBox();
