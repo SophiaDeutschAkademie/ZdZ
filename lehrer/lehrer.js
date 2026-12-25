@@ -2,8 +2,10 @@
  *
  * - 학습 포탈 관리자 화면의 「SODA 선생님용 · ZdZ」 버튼이 목차를 ?lehrer=1로 엽니다. 각 페이지의 짧은 스크립트(zl-boot)가 그 표시를
  *   이 탭(sessionStorage 'zdz:lehrer')에 남기고, 표시가 있을 때만 이 파일을 불러옵니다. 학생 화면은 이 파일을 받지 않습니다.
- * - 자료(lehrer/<텍스트 이름>.bin)는 잠겨 있습니다. 열쇠는 관리자 화면이 선생님 통과 로그인(localStorage 'soda-portal:session'의 t:1)에
- *   넣어 두는 zk입니다. 열쇠가 없거나 맞지 않으면 학생용과 같은 화면에 「선생님 확인 안 됨」만 보입니다.
+ * - 관리자에게만 보입니다. 선생님 통과 로그인(localStorage 'soda-portal:session'의 t:1)이 없는 브라우저에서는 주소에 ?lehrer=1을 붙여도 아무것도 하지 않습니다.
+ *   관리자가 로그아웃하거나 그 브라우저에서 학생이 로그인하면 열려 있던 선생님용 화면도 바로 학생용으로 바뀝니다.
+ * - 자료(lehrer/<텍스트 이름>.bin)는 잠겨 있습니다. 열쇠는 관리자 화면이 선생님 통과 로그인에 넣어 두는 zk입니다.
+ *   로그인한 지 12시간이 지났거나 열쇠가 맞지 않으면 학생용과 같은 화면에 「선생님 확인 안 됨」만 보입니다.
  * - 텍스트 페이지에는 Text 다음에 Explikation 화면이 하나 더 생깁니다. 문장마다 독일어(빈칸에는 정답) · 직역 · 번역 세 줄이고,
  *   밑줄이 있는 말에 마우스를 올리면 학생에게 전할 설명이 나옵니다. Text · Aufgaben · Grammatik은 학생용 그대로입니다. */
 (function () {
@@ -17,11 +19,10 @@
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }
 
   /* ---------- 선생님 확인과 자료 열기 ---------- */
-  function key() {
-    var s = null;
-    try { s = JSON.parse(localStorage.getItem('soda-portal:session') || 'null'); } catch (e) {}
-    return s && s.v === 1 && s.t === 1 && s.exp > Date.now() && typeof s.zk === 'string' ? s.zk : '';
+  function login() { /* 이 브라우저에 남은 선생님 통과 로그인(시간이 지난 것도). 학생 로그인이거나 로그인이 없으면 null */
+    try { var s = JSON.parse(localStorage.getItem('soda-portal:session') || 'null'); return s && s.v === 1 && s.t === 1 ? s : null; } catch (e) { return null; }
   }
+  function key() { var s = login(); return s && s.exp > Date.now() && typeof s.zk === 'string' ? s.zk : ''; }
   function bytes(b) { var s = atob(b), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
   async function load(name) {
     var k = await crypto.subtle.importKey('raw', bytes(key()), 'AES-GCM', false, ['decrypt']);
@@ -265,6 +266,8 @@
     if (ZL.h === '#ve') show();
   }
   function start() {
+    if (!login()) { try { sessionStorage.removeItem('zdz:lehrer'); } catch (e) {} return; }
+    window.addEventListener('storage', function (e) { if ((e.key === 'soda-portal:session' || e.key === null) && !login()) location.reload(); });
     if ($('#v2')) text();
     else css().then(function () { badge(!!key(), key() ? '선생님용 화면입니다. 텍스트를 열면 Explikation에 직역 · 번역 · 낱말 설명이 있습니다.' : FAIL); });
   }
