@@ -112,7 +112,7 @@
     function has(m) { return t.indexOf(m) >= 0; }
     (t.match(/\[[a-zäöüß]+\]/g) || []).forEach(function (m) {
       if (m === '[es]' || m === '[sich]') return;
-      var to = /^\[(ja|doch|mal|eben|halt|denn|bloß|etwa|ruhig|aber|vielleicht|wohl|schon|eigentlich|nur|auch)\]$/.test(m) ? par : pre;
+      var to = /^\[(ja|doch|mal|eben|halt|denn|bloß|etwa|ruhig|aber|vielleicht|wohl|schon|eigentlich|nur|auch|nun)\]$/.test(m) ? par : pre;
       if (to.indexOf(m) < 0) to.push(m);
     });
     function list(x) { return x.slice(0, 4).join(' ') + (x.length > 4 ? ' 등' : ''); }
@@ -127,6 +127,7 @@
      ['[부정]', 'kein의 자리입니다. 뒤의 명사를 부정합니다.'],
      ['(안)', 'nichts, niemand, kaum, nie처럼 그 자체로 부정하는 말입니다.'],
      [['[sich]', '[es]'].filter(has).join(' '), '따로 옮길 뜻이 없는 말입니다.', 1],
+     ['[Sie]', '명령문의 주어입니다. 우리말로는 옮기지 않습니다.'],
      [list(pre), '동사에서 떨어져 나간 말입니다. 뜻은 앞의 동사에 담았습니다.', 1],
      [list(par), '말하는 사람의 느낌을 더하는 말입니다. 느낌은 낱말 설명에 적었습니다.', 1],
      ['(여성)', '여성을 가리키는 명사입니다.']
