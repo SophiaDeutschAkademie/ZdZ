@@ -63,7 +63,7 @@
     });
     return ok ? out : null;
   }
-  /* 핵심 낱말: 비슷한 말 · 반대말 · 뉘앙스가 있는 설명 */
+  /* 핵심 낱말: 동의어와 뉘앙스 차이가 있는 설명 */
   function kern(w) { return !!((w[3] && w[3].length) || (w[4] && w[4].length) || w[5] || (w[6] && w[6].length)); }
   /* 독일어 줄: 설명이 있는 말(.le-w)과 빈칸의 정답(.le-g)을 표시합니다. 둘이 겹치면 겹친 자리는 두 표시를 함께 가집니다 */
   function german(x) {
@@ -144,7 +144,7 @@
     V.innerHTML = '<div class="le-s le-hd" data-n="0"><h2 class="le-de" lang="de">' + german(t) + '</h2>' + (t.l ? two(t) : '') + '</div>' +
       '<div class="le-bar"><p class="le-key"><span class="le-w n k">핵심 낱말</span><span class="le-w g">문법</span><span class="le-w n">낱말</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
       '<div class="le-tg" role="group" aria-label="줄 가리기"><button type="button" data-m="l" aria-pressed="false">직역 가리기</button><button type="button" data-m="k" aria-pressed="false">번역 가리기</button></div>' +
-      '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + ' 색을 칠한 핵심 낱말에는 비슷한 말 · 반대말 · 뉘앙스가 예문과 함께 나옵니다.<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
+      '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + ' 색을 칠한 핵심 낱말에는 동의어와 뉘앙스 차이가 나옵니다.<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
       T.p.map(function (p) { var h = '', n; for (n = p[1]; n <= p[2]; n++) h += row(n); return '<div class="le-p' + (p[0] === 'q' ? ' q' : '') + '">' + h + '</div>'; }).join('') +
       '<div class="le-note"><h3>직역에 쓴 표시</h3><p>직역은 독일어 단어 순서를 그대로 따랐고, 낱말 묶음을 / 로 나눴습니다. 주문장의 동사는 ‘~습니다’로, 부문장 끝의 동사와 부정사는 기본형 ‘~다’로 적었습니다.</p><dl>' + legend() + '</dl></div>';
   }
@@ -199,7 +199,7 @@
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
 
-  /* 설명 상자: 낱말 위에(자리가 없으면 아래에) 뜹니다. 떨어져 있는 말은 함께 표시합니다. 핵심 낱말은 두 단으로 놓고, 넘치면 글씨를 줄입니다.
+  /* 설명 상자: 낱말 위에(자리가 없으면 아래에) 뜹니다. 떨어져 있는 말은 함께 표시합니다. 위아래로 넘치면 두 단으로 놓고, 그래도 넘치면 글씨를 줄입니다.
      그래도 넘치면 마우스를 올렸을 때는 화면 안으로 옮기고(낱말을 가릴 수 있습니다), 눌렀을 때는 넘친 만큼 화면을 내립니다 */
   function tips() {
     var pop = D.createElement('div'), at = null, pin = false, timer = 0;
@@ -217,8 +217,9 @@
       var top = Math.max(0, $('.top').getBoundingClientRect().bottom), W = D.documentElement.clientWidth, H = window.innerHeight;
       var up, y, over = 0;
       pop.classList.remove('two', 'tight', 'over');
-      if (W >= 820 && $('.le-c+.le-c', pop)) pop.classList.add('two');
-      if (W >= 820 && pop.offsetHeight > Math.max(r.top - 12 - top, H - r.bottom - 14)) pop.classList.add('tight');
+      var room = Math.max(r.top - 12 - top, H - r.bottom - 14);
+      if (W >= 820 && pop.offsetHeight > room && $('.le-c+.le-c', pop)) pop.classList.add('two');
+      if (W >= 820 && pop.offsetHeight > room) pop.classList.add('tight');
       var pw = pop.offsetWidth, ph = pop.offsetHeight, cx = r.left + r.width / 2, x = Math.max(10, Math.min(cx - pw / 2, W - pw - 10));
       up = r.top - ph - 12 >= top; y = up ? r.top - ph - 11 : r.bottom + 11;
       if (!up && y + ph > H - 6) {
@@ -231,18 +232,21 @@
       pop.style.setProperty('--ax', Math.max(14, Math.min(cx - x, pw - 14)) + 'px');
       return over;
     }
-    /* 설명 하나 = [종류, 낱말, 설명, 비슷한 말, 반대말, 뉘앙스, 딸린 핵심 낱말, 뉘앙스 예문, 기본형, 낱말 예문]. 예문은 [독일어, 한국어] 또는 [틀린 문장, 맞는 문장, 1] */
+    /* 설명 하나 = [종류, 낱말, 설명, 동의어, 반의어, 뉘앙스 차이, 딸린 핵심 낱말, 틀리기 쉬운 문장, 기본형, 낱말 예문, 품사]. 예문은 [독일어, 한국어] 또는 [틀린 문장, 맞는 문장, 1] */
     function exs(L) {
       return (L || []).map(function (y) {
         return y[2] ? '<p class="le-ex no"><span lang="de"><i class="le-sr">틀린 문장 </i>' + esc(y[0]) + '</span><span lang="de"><i class="le-sr">맞는 문장 </i>' + esc(y[1]) + '</span></p>'
-          : '<p class="le-ex"><span lang="de">' + esc(y[0]) + '</span><span>' + esc(y[1]) + '</span></p>';
+          : '<p class="le-ex"><span lang="de">' + esc(y[0]) + '</span> <span>' + esc(y[1]) + '</span></p>';
       }).join('');
     }
-    function list(h, c, L) {
-      return L && L.length ? '<div class="le-syn ' + c + '"><h4>' + h + '</h4>' + L.map(function (y) { return '<div class="le-it"><p><b lang="de">' + esc(y[0]) + '</b> ' + esc(y[1]) + '</p>' + exs(y[2]) + '</div>'; }).join('') + '</div>' : '';
+    function head(w, base, kind, wa) {
+      return '<p class="le-ph"><b lang="de">' + esc(w) + '</b>' + (base ? '<i lang="de">' + esc(base) + '</i>' : '') + (wa ? '<em>' + esc(wa) + '</em>' : '') + '<span class="' + kind + '</span></p>';
     }
+    function mark(s) { return esc(s).replace(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß-]*(?: [A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß-]*)*/g, '<b lang="de">$&</b>\u2060'); } /* 한국어 글 속의 독일어 낱말. 뒤의 조사와 줄이 나뉘지 않게 */
     function part(syn, ant, nu, ex) {
-      var a = list('비슷한 말', 'sy', syn) + list('반대말', 'an', ant), b = nu ? '<div class="le-syn nu"><h4>뉘앙스</h4><p>' + esc(nu) + '</p>' + exs(ex) + '</div>' : '';
+      var a = syn && syn.length ? '<div class="le-syn"><h4>동의어</h4>' + syn.map(function (y) { return '<div class="le-it"><p><b lang="de">' + esc(y[0]) + '</b> ' + esc(y[1]) + '</p>' + exs(y[2]) + '</div>'; }).join('') + '</div>' : '';
+      var b = (nu ? '<div class="le-nu"><h4>뉘앙스 차이</h4><p>' + mark(nu) + '</p>' + exs(ex) + '</div>' : '') +
+        (ant && ant.length ? '<p class="le-ant"><span>반의어</span>' + ant.map(function (y) { return '<b lang="de">' + esc(y[0]) + '</b> ' + esc(y[1]); }).join(', ') + '</p>' : '');
       return a || b ? '<div class="le-cols">' + (a ? '<div class="le-c">' + a + '</div>' : '') + (b ? '<div class="le-c">' + b + '</div>' : '') + '</div>' : '';
     }
     function html(w) {
@@ -250,9 +254,9 @@
       if (g) h += '<div class="le-pg"><p class="le-ph"><b lang="de">' + ABC[g.a] + ') ' + esc(g.o[g.a]) + '</b><span class="gp">빈칸 ' + w.dataset.g + ' 정답</span></p><p>' + esc(g.e) + '</p><p class="le-op" lang="de">' + g.o.map(function (o, i) { return i === g.a ? '' : '<span>' + ABC[i] + ') ' + esc(o) + '</span>'; }).join('') + '</p></div>';
       if (x) {
         var c = part(x[3], x[4], x[5], x[7]), n = x[0] === 'n';
-        h += '<div><p class="le-ph"><b lang="de">' + esc(x[1].replace(/#\d+/g, '')) + '</b>' + (x[8] ? '<i lang="de">' + esc(x[8]) + '</i>' : '') + '<span class="' + (n && c ? 'k">핵심 낱말' : n ? 'n">낱말' : 'g">문법') + '</span></p>' +
+        h += '<div>' + head(x[1].replace(/#\d+/g, ''), x[8], n && c ? 'k">핵심 낱말' : n ? 'n">낱말' : 'g">문법', x[10]) +
           (x[2] ? '<p>' + esc(x[2]) + '</p>' : '') + exs(x[9]) + c + (x[6] || []).map(function (y) {
-            return '<div class="le-sub"><p class="le-ph"><b lang="de">' + esc(y[0]) + '</b><span class="k">핵심 낱말</span></p><p>' + esc(y[1]) + '</p>' + exs(y[6]) + part(y[2], y[3], y[4], y[5]) + '</div>';
+            return '<div class="le-sub">' + head(y[0], '', 'k">핵심 낱말', y[7]) + '<p>' + esc(y[1]) + '</p>' + exs(y[6]) + part(y[2], y[3], y[4], y[5]) + '</div>';
           }).join('') + '</div>';
       }
       return h;
