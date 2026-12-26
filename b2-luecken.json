@@ -1870,5 +1870,941 @@
    "geblieben",
    "bleibe"
   ]
+ },
+ {
+  "unit": "13",
+  "gap": 1,
+  "cat": "D5",
+  "item": "es geht … zu (Atmosphäre)",
+  "answer": "zu",
+  "options": [
+   "zu",
+   "vor",
+   "ab",
+   "um"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 2,
+  "cat": "D5",
+  "item": "aus dem Schlaf reißen",
+  "answer": "gerissen",
+  "options": [
+   "genommen",
+   "gezogen",
+   "gerissen",
+   "gestellt"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 3,
+  "cat": "A8",
+  "item": "vergeblich (erfolgloser Versuch)",
+  "answer": "Vergeblich",
+  "options": [
+   "Versehentlich",
+   "Vergeblich",
+   "Gelegentlich",
+   "Erfreulicherweise"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 4,
+  "cat": "D1",
+  "item": "Wert legen auf + Akk.",
+  "answer": "Wert",
+  "options": [
+   "Anspruch",
+   "Nutzen",
+   "Lust",
+   "Wert"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 5,
+  "cat": "A2",
+  "item": "ob … nun … oder (Gleichgültigkeit)",
+  "answer": "nun",
+  "options": [
+   "nun",
+   "doch",
+   "erst",
+   "bloß"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 6,
+  "cat": "C1",
+  "item": "bei + Dativ (Umstand, ohne Artikel)",
+  "answer": "Bei",
+  "options": [
+   "Durch",
+   "Gegen",
+   "Bei",
+   "Seit"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 7,
+  "cat": "A6",
+  "item": "mittlerweile (Zwischenzeit)",
+  "answer": "Mittlerweile",
+  "options": [
+   "Vorläufig",
+   "Mittlerweile",
+   "Neulich",
+   "Fortan"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 8,
+  "cat": "C1",
+  "item": "mitsamt + Dativ",
+  "answer": "mitsamt",
+  "options": [
+   "anstatt",
+   "mangels",
+   "entgegen",
+   "mitsamt"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 9,
+  "cat": "D6",
+  "item": "abweisen (vs. an-/be-/überweisen)",
+  "answer": "abgewiesen",
+  "options": [
+   "abgewiesen",
+   "angewiesen",
+   "bewiesen",
+   "überwiesen"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 10,
+  "cat": "A4",
+  "item": "also (Folgerung im Mittelfeld)",
+  "answer": "also",
+  "options": [
+   "sonst",
+   "kaum",
+   "beinahe",
+   "also"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 11,
+  "cat": "B1",
+  "item": "Konj. I Futur: werde … sein",
+  "answer": "werde",
+  "options": [
+   "habe",
+   "werde",
+   "sei",
+   "möge"
+  ]
+ },
+ {
+  "unit": "13",
+  "gap": 12,
+  "cat": "A6",
+  "item": "seit jeher",
+  "answer": "seit",
+  "options": [
+   "ab",
+   "vor",
+   "seit",
+   "aus"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 1,
+  "cat": "A8",
+  "item": "eigentlich (ursprüngliche Absicht)",
+  "answer": "Eigentlich",
+  "options": [
+   "Endlich",
+   "Schließlich",
+   "Eigentlich",
+   "Ausdrücklich"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 2,
+  "cat": "A8",
+  "item": "geschweige denn (Steigerung nach Verneinung)",
+  "answer": "geschweige denn",
+  "options": [
+   "geschweige denn",
+   "es sei denn",
+   "mehr denn je",
+   "erst recht"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 3,
+  "cat": "D7",
+  "item": "jemandem ein Rätsel sein",
+  "answer": "Rätsel",
+  "options": [
+   "Zufall",
+   "Vorwurf",
+   "Zweifel",
+   "Rätsel"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 4,
+  "cat": "C1",
+  "item": "namens (Einführung eines Namens)",
+  "answer": "namens",
+  "options": [
+   "bezüglich",
+   "namens",
+   "anlässlich",
+   "vonseiten"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 5,
+  "cat": "A6",
+  "item": "da (plötzliche Wendung nach wollte schon)",
+  "answer": "da",
+  "options": [
+   "als",
+   "da",
+   "wenn",
+   "bis"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 6,
+  "cat": "E4",
+  "item": "je … desto",
+  "answer": "desto",
+  "options": [
+   "umso mehr",
+   "dann",
+   "desto",
+   "sodass"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 7,
+  "cat": "D5",
+  "item": "gelten für",
+  "answer": "gilt",
+  "options": [
+   "geht",
+   "gibt",
+   "gelingt",
+   "gilt"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 8,
+  "cat": "D2",
+  "item": "ersetzen durch + Akk.",
+  "answer": "durch",
+  "options": [
+   "durch",
+   "mit",
+   "für",
+   "gegen"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 9,
+  "cat": "C3",
+  "item": "von Weitem (nominalisiertes Adjektiv)",
+  "answer": "Weitem",
+  "options": [
+   "Weite",
+   "Weitem",
+   "weiter",
+   "Weiten"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 10,
+  "cat": "D6",
+  "item": "anstellen (= Unfug treiben)",
+  "answer": "anstellte",
+  "options": [
+   "bestellte",
+   "ausstellte",
+   "anstellte",
+   "vorstellte"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 11,
+  "cat": "A8",
+  "item": "nirgends (Verneinung des Ortes)",
+  "answer": "nirgends",
+  "options": [
+   "nirgends",
+   "niemals",
+   "keinerlei",
+   "irgendwo"
+  ]
+ },
+ {
+  "unit": "14",
+  "gap": 12,
+  "cat": "C5",
+  "item": "jetzt, wo (temporaler Relativsatz)",
+  "answer": "wo",
+  "options": [
+   "dass",
+   "wann",
+   "wenn",
+   "wo"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 1,
+  "cat": "D7",
+  "item": "der Name ist Programm",
+  "answer": "Programm",
+  "options": [
+   "Konzept",
+   "Vertrag",
+   "Titel",
+   "Programm"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 2,
+  "cat": "A5",
+  "item": "wobei (einschränkender Begleitumstand)",
+  "answer": "wobei",
+  "options": [
+   "wogegen",
+   "wobei",
+   "wodurch",
+   "wofür"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 3,
+  "cat": "D6",
+  "item": "langgehen (wissen, wo es langgeht)",
+  "answer": "langgeht",
+  "options": [
+   "langgeht",
+   "untergeht",
+   "losgeht",
+   "draufgeht"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 4,
+  "cat": "A6",
+  "item": "seitdem (Entwicklung ab einem Zeitpunkt)",
+  "answer": "Seitdem",
+  "options": [
+   "Vorerst",
+   "Damals",
+   "Seitdem",
+   "Demnächst"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 5,
+  "cat": "D7",
+  "item": "mit etwas zu tun haben",
+  "answer": "tun",
+  "options": [
+   "tun",
+   "machen",
+   "gehen",
+   "sagen"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 6,
+  "cat": "B5",
+  "item": "Dativ im Passiv (jemandem wird geholfen)",
+  "answer": "dem",
+  "options": [
+   "der",
+   "den",
+   "des",
+   "dem"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 7,
+  "cat": "D6",
+  "item": "sich entpuppen als",
+  "answer": "entpuppte",
+  "options": [
+   "entwickelte",
+   "entpuppte",
+   "entfernte",
+   "entschied"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 8,
+  "cat": "C3",
+  "item": "als Einziger (Nominativ ohne Artikel)",
+  "answer": "Einziger",
+  "options": [
+   "Einzige",
+   "Einzigen",
+   "Einziger",
+   "Einzelner"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 9,
+  "cat": "A6",
+  "item": "nie zuvor",
+  "answer": "zuvor",
+  "options": [
+   "zuvor",
+   "danach",
+   "vorhin",
+   "neulich"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 10,
+  "cat": "E1",
+  "item": "dass-Satz als Subjekt im Vorfeld",
+  "answer": "Dass",
+  "options": [
+   "Ob",
+   "Wenn",
+   "Weil",
+   "Dass"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 11,
+  "cat": "A8",
+  "item": "fairerweise (Zugeständnis)",
+  "answer": "Fairerweise",
+  "options": [
+   "Dummerweise",
+   "Fairerweise",
+   "Normalerweise",
+   "Beispielsweise"
+  ]
+ },
+ {
+  "unit": "15",
+  "gap": 12,
+  "cat": "D1",
+  "item": "zur Stelle sein",
+  "answer": "Stelle",
+  "options": [
+   "Lage",
+   "Reihe",
+   "Stelle",
+   "Sache"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 1,
+  "cat": "D6",
+  "item": "sich verlassen auf (vs. ent-/über-/unterlassen)",
+  "answer": "verließ",
+  "options": [
+   "entließ",
+   "überließ",
+   "unterließ",
+   "verließ"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 2,
+  "cat": "A8",
+  "item": "betontes ja (um ja nicht)",
+  "answer": "ja",
+  "options": [
+   "ja",
+   "doch",
+   "eben",
+   "schon"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 3,
+  "cat": "D5",
+  "item": "jemandem … vorkommen (Eindruck)",
+  "answer": "vorkommt",
+  "options": [
+   "einfällt",
+   "vorkommt",
+   "auffällt",
+   "gefällt"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 4,
+  "cat": "A9",
+  "item": "zudem (Hinzufügung)",
+  "answer": "zudem",
+  "options": [
+   "stattdessen",
+   "andernfalls",
+   "zudem",
+   "immerhin"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 5,
+  "cat": "A3",
+  "item": "dafür (Ausgleich)",
+  "answer": "Dafür",
+  "options": [
+   "Dafür",
+   "Davor",
+   "Darum",
+   "Daher"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 6,
+  "cat": "C2",
+  "item": "voller + Genitiv Plural (Adjektivendung)",
+  "answer": "tropischer",
+  "options": [
+   "tropische",
+   "tropischen",
+   "tropischem",
+   "tropischer"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 7,
+  "cat": "D7",
+  "item": "auf eigene Faust",
+  "answer": "Faust",
+  "options": [
+   "Hand",
+   "Faust",
+   "Nase",
+   "Schulter"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 8,
+  "cat": "C7",
+  "item": "Fragewort im Dativ: wem (verdanken)",
+  "answer": "wem",
+  "options": [
+   "wer",
+   "wen",
+   "wem",
+   "wessen"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 9,
+  "cat": "A2",
+  "item": "wenn auch (Einschränkung)",
+  "answer": "wenn",
+  "options": [
+   "ob",
+   "so",
+   "wie",
+   "wenn"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 10,
+  "cat": "B1",
+  "item": "Konj. I müsse + Perfektinfinitiv (Vermutung in indirekter Rede)",
+  "answer": "müsse",
+  "options": [
+   "dürfe",
+   "müsse",
+   "möge",
+   "wolle"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 11,
+  "cat": "A6",
+  "item": "erst + Zeitangabe (später als erwartet)",
+  "answer": "Erst",
+  "options": [
+   "Erst",
+   "Bereits",
+   "Schon",
+   "Seit"
+  ]
+ },
+ {
+  "unit": "16",
+  "gap": 12,
+  "cat": "E4",
+  "item": "ebenso wenig wie",
+  "answer": "ebenso",
+  "options": [
+   "umso",
+   "ebenfalls",
+   "ebenso",
+   "sowieso"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 1,
+  "cat": "A8",
+  "item": "ausgerechnet (unerwartete Wahl)",
+  "answer": "ausgerechnet",
+  "options": [
+   "voraussichtlich",
+   "ausgerechnet",
+   "insbesondere",
+   "wenigstens"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 2,
+  "cat": "D7",
+  "item": "jemanden an den Rand + Gen. bringen",
+  "answer": "Rand",
+  "options": [
+   "Punkt",
+   "Grund",
+   "Weg",
+   "Rand"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 3,
+  "cat": "C4",
+  "item": "Demonstrativpronomen + Genitiv: den meines Hundes",
+  "answer": "den",
+  "options": [
+   "den",
+   "der",
+   "dessen",
+   "des"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 4,
+  "cat": "D1",
+  "item": "zur Verzweiflung bringen",
+  "answer": "brachten",
+  "options": [
+   "setzten",
+   "zogen",
+   "brachten",
+   "stellten"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 5,
+  "cat": "D6",
+  "item": "sich verhalten (vs. ent-/unter-/erhalten)",
+  "answer": "verhält",
+  "options": [
+   "verhält",
+   "enthält",
+   "unterhält",
+   "erhält"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 6,
+  "cat": "A8",
+  "item": "erst recht (nun gerade)",
+  "answer": "recht",
+  "options": [
+   "richtig",
+   "recht",
+   "fast",
+   "schon"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 7,
+  "cat": "A2",
+  "item": "dabei (Widerspruch zur Lage)",
+  "answer": "Dabei",
+  "options": [
+   "Dadurch",
+   "Daher",
+   "Danach",
+   "Dabei"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 8,
+  "cat": "A9",
+  "item": "obendrein (Steigerung: noch dazu)",
+  "answer": "obendrein",
+  "options": [
+   "andernfalls",
+   "demzufolge",
+   "obendrein",
+   "stattdessen"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 9,
+  "cat": "D6",
+  "item": "streichen (vs. streiten/stricken/streifen)",
+  "answer": "gestrichen",
+  "options": [
+   "gestritten",
+   "gestrichen",
+   "gestrickt",
+   "gestreift"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 10,
+  "cat": "D6",
+  "item": "sich herumsprechen",
+  "answer": "herumgesprochen",
+  "options": [
+   "herumgesprochen",
+   "ausgesprochen",
+   "abgesprochen",
+   "angesprochen"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 11,
+  "cat": "C5",
+  "item": "scheitern an + Dativ (Relativpronomen)",
+  "answer": "der",
+  "options": [
+   "die",
+   "deren",
+   "dem",
+   "der"
+  ]
+ },
+ {
+  "unit": "17",
+  "gap": 12,
+  "cat": "B14",
+  "item": "brauchen + zu (Konj. II)",
+  "answer": "bräuchten",
+  "options": [
+   "müssten",
+   "sollten",
+   "bräuchten",
+   "dürften"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 1,
+  "cat": "A2",
+  "item": "weder noch als verkürzte Antwort auf zwei Fragen",
+  "answer": "noch",
+  "options": [
+   "auch",
+   "oder",
+   "noch",
+   "und"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 2,
+  "cat": "A4",
+  "item": "somit (rechnerische Schlussfolgerung)",
+  "answer": "somit",
+  "options": [
+   "somit",
+   "sonst",
+   "zuvor",
+   "seither"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 3,
+  "cat": "D7",
+  "item": "das Nachsehen haben",
+  "answer": "Nachsehen",
+  "options": [
+   "Aussehen",
+   "Ansehen",
+   "Versehen",
+   "Nachsehen"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 4,
+  "cat": "A8",
+  "item": "mindestens (untere Grenze, Übertreibung)",
+  "answer": "mindestens",
+  "options": [
+   "frühestens",
+   "mindestens",
+   "höchstens",
+   "spätestens"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 5,
+  "cat": "D1",
+  "item": "aus etwas Kapital schlagen",
+  "answer": "Kapital",
+  "options": [
+   "Alarm",
+   "Krach",
+   "Kapital",
+   "Wurzeln"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 6,
+  "cat": "A2",
+  "item": "auch wenn (Einräumung)",
+  "answer": "auch wenn",
+  "options": [
+   "als ob",
+   "nur wenn",
+   "erst wenn",
+   "auch wenn"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 7,
+  "cat": "D6",
+  "item": "sich zutragen (vs. bei-/auf-/vertragen)",
+  "answer": "zugetragen",
+  "options": [
+   "zugetragen",
+   "beigetragen",
+   "aufgetragen",
+   "vertragen"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 8,
+  "cat": "B14",
+  "item": "sehen + Akk. + Infinitiv ohne zu",
+  "answer": "drehen",
+  "options": [
+   "gedreht",
+   "drehen",
+   "zu drehen",
+   "drehte"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 9,
+  "cat": "D5",
+  "item": "sich die Zeit vertreiben",
+  "answer": "vertreibt",
+  "options": [
+   "verpasst",
+   "verbringt",
+   "vertritt",
+   "vertreibt"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 10,
+  "cat": "A3",
+  "item": "wiederum nach dem ersten Satzglied",
+  "answer": "wiederum",
+  "options": [
+   "trotzdem",
+   "deshalb",
+   "wiederum",
+   "außerdem"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 11,
+  "cat": "B6",
+  "item": "unpersönliches Passiv ohne Subjekt",
+  "answer": "wird",
+  "options": [
+   "wird",
+   "ist",
+   "hat",
+   "werden"
+  ]
+ },
+ {
+  "unit": "18",
+  "gap": 12,
+  "cat": "D6",
+  "item": "vorhaben (vs. an-/inne-/teilhaben)",
+  "answer": "vorhat",
+  "options": [
+   "innehat",
+   "vorhat",
+   "anhat",
+   "teilhat"
+  ]
  }
 ]
