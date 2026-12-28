@@ -24,12 +24,21 @@
   }
   function key() { var s = login(); return s && s.exp > Date.now() && typeof s.zk === 'string' ? s.zk : ''; }
   function bytes(b) { var s = atob(b), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  async function load(name) {
-    var k = await crypto.subtle.importKey('raw', bytes(key()), 'AES-GCM', false, ['decrypt']);
-    var r = await fetch(HERE + name + '.bin', { cache: 'no-cache' });
+  var KEY = null; /* 연 열쇠. 화면을 열어 둔 채 로그인 시간이 지나도 이 텍스트의 PDF는 받을 수 있습니다 */
+  async function unlock(file, aad, prog) { /* 잠긴 파일 = iv(12) + AES-256-GCM. prog에는 받은 정도를 0 ~ 99로 알립니다 */
+    KEY = KEY || await crypto.subtle.importKey('raw', bytes(key()), 'AES-GCM', false, ['decrypt']);
+    var r = await fetch(HERE + file, { cache: 'no-cache' });
     if (!r.ok) throw new Error('http ' + r.status);
-    var f = new Uint8Array(await r.arrayBuffer());
-    var p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: f.subarray(0, 12), additionalData: new TextEncoder().encode('zdz-lehrer|' + name) }, k, f.subarray(12));
+    var n = +r.headers.get('content-length') || 0, f;
+    if (prog && n && r.body && r.body.getReader) {
+      var rd = r.body.getReader(), L = [], got = 0, x, at = 0;
+      while (!(x = await rd.read()).done) { L.push(x.value); got += x.value.length; prog(Math.min(99, Math.round(100 * got / n))); }
+      f = new Uint8Array(got); L.forEach(function (a) { f.set(a, at); at += a.length; });
+    } else f = new Uint8Array(await r.arrayBuffer());
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: f.subarray(0, 12), additionalData: new TextEncoder().encode(aad) }, KEY, f.subarray(12));
+  }
+  async function load(name) {
+    var p = await unlock(name + '.bin', 'zdz-lehrer|' + name);
     return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   }
   function badge(ok, tip) {
@@ -178,7 +187,8 @@
   var V, tab;
   function build() {
     var t = T.s[0] || { d: $('#v2 h2').textContent, l: '', k: '' };
-    V.innerHTML = '<div class="le-s le-hd" data-n="0"><h2 class="le-de" lang="de">' + german(t) + '</h2>' + (t.l ? two(t) : '') + '</div>' +
+    V.innerHTML = '<div class="le-s le-hd" data-n="0"><h2 class="le-de" lang="de">' + german(t) + '</h2>' + (t.l ? two(t) : '') +
+      '<div class="le-dl"><button type="button" title="이 텍스트의 설명을 모은 수업 노트를 PDF로 내려받습니다"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.2M6.2 8.6 10 12.4l3.8-3.8M4 16.2h12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>수업 노트 PDF</span></button><p role="status"></p></div></div>' +
       '<div class="le-bar"><p class="le-key"><span class="le-w n k">핵심 낱말</span><span class="le-w g">문법</span><span class="le-w n">낱말</span><span class="le-v">분리전철</span><span class="le-kb">전치사 결합 · NVV</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
       '<div class="le-tg" role="group" aria-label="줄 가리기"><button type="button" data-m="l" aria-pressed="false">직역 가리기</button><button type="button" data-m="k" aria-pressed="false">번역 가리기</button></div>' +
       '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + ' 색을 칠한 핵심 낱말에는 동의어와 뉘앙스 차이가, 분리동사에는 다른 전철이 붙었을 때의 뜻이, 전치사 결합과 NVV에는 다른 전치사 · 동사와 쓸 때의 차이가 나옵니다.<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
@@ -374,13 +384,30 @@
     window.addEventListener('resize', function () { if (at) place(at, null, pin); });
   }
 
+  /* ---------- 수업 노트 PDF ----------
+     텍스트마다 설명을 모아 둔 PDF(lehrer/<텍스트 이름>.notiz.bin, 자료와 같은 열쇠로 잠금)를 누를 때만 받아 저장합니다. 만드는 방법은 README의 「수업 노트 PDF」 */
+  function notiz(name) {
+    var b = $('.le-dl button', V), s = $('span', b), st = $('.le-dl p', V), url = '', busy = false;
+    var file = ('수업 노트 ZdZ ' + (/^b2-/.test(name) ? 'B2 ' : 'A2-B1 ') + name.replace(/^b2-/, '').slice(0, 2) + ' ' + $('#v2 h2').textContent).replace(/[^\p{L}\p{N} .\-]/gu, ' ').replace(/\s+/g, ' ').replace(/[ .]+$/, '') + '.pdf';
+    b.addEventListener('click', async function () {
+      if (busy) return;
+      busy = true; b.setAttribute('aria-busy', 'true'); st.textContent = ''; st.className = ''; if (!url) s.textContent = '받는 중…';
+      try {
+        url = url || URL.createObjectURL(new Blob([await unlock(name + '.notiz.bin', 'zdz-notiz|' + name, function (p) { s.textContent = '받는 중 ' + p + '%'; })], { type: 'application/pdf' }));
+        var a = D.createElement('a'); a.href = url; a.download = file; B.appendChild(a); a.click(); B.removeChild(a);
+        st.textContent = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps/i.test(navigator.userAgent) ? '앱 안의 화면에서는 저장되지 않을 수 있습니다. 그때는 다른 브라우저로 여십시오.' : '내려받기를 시작했습니다.';
+      } catch (e) { st.className = 'x'; st.textContent = /^http 404/.test(e && e.message) ? '이 텍스트의 수업 노트가 아직 없습니다.' : '받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주십시오.'; }
+      busy = false; b.removeAttribute('aria-busy'); s.textContent = '수업 노트 PDF';
+    });
+  }
+
   /* ---------- 시작 ---------- */
   async function text() {
     var name = location.pathname.replace(/^.*\//, '').replace(/\.html$/, '');
     try { if (!key()) throw 0; var r = await Promise.all([load(name), css()]); T = r[0]; } catch (e) { await css(); badge(false, FAIL); return; }
     $$('#v4 .notes li').forEach(function (li) { notes[li.dataset.n] = li; });
     badge(true, '선생님용 화면입니다. Explikation에 직역 · 번역 · 낱말 설명이 있습니다.');
-    body = bodyText(); tabs(); build(); tips(); noteBox();
+    body = bodyText(); tabs(); build(); tips(); noteBox(); notiz(name);
     V.addEventListener('click', function (e) {
       var b = e.target.closest('.le-tg button'); if (b) { mask(b.dataset.m, b.getAttribute('aria-pressed') !== 'true'); return; }
       var p = e.target.closest('.no-l .le-l, .no-k .le-k'); if (p) p.classList.toggle('open');

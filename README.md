@@ -29,13 +29,14 @@ Sophia Deutsch Akademie 독해 텍스트 모음입니다. 표지는 `index.html`
 - 밑줄이 있는 말에 마우스를 올리면(핸드폰은 누르면) 학생에게 전할 설명이 나옵니다. 문법은 황토색 실선, 낱말은 파란 점선이고, **핵심 낱말**은 바탕에 색을 칠했습니다. 핵심 낱말의 상자에는 낱말과 품사, 뜻과 예문, 「동의어」(말마다 뜻과 예문), 「뉘앙스 차이」(어느 때 무엇을 고르는지), 있으면 「반의어」 한 줄이 나옵니다. **분리동사**는 전철만 보라색이고, 상자 아래쪽에 「전철의 뜻」(전철이 보태는 뜻, `an- + kommen 오다 → ankommen 도착하다`)과 「다른 전철이 붙으면」(`abkommen` · `mitkommen` · `bekommen`처럼 같은 바탕 동사에 다른 전철이 붙은 말)이 나옵니다. **전치사 결합**(`warten auf` · `stolz auf` · `Interesse an`)은 전치사만, **NVV**(`zur Verfügung stehen` · `eine Rolle spielen`)는 명사와 동사가 모두 초록색이고, 어느 쪽에 마우스를 올려도 결합 설명이 나옵니다(2026-12-28). 상자에는 뜻과 짧은 예, 그 전치사의 뜻(NVV는 한 낱말 동사와의 차이), 「다른 전치사와 비교」 표(NVV는 다른 전치사 · 동사), 「고르는 법」이 있습니다. 동의어나 전철 설명이 있어 이미 긴 상자에서는 표를 빼고, 표를 볼 수 있는 본문의 낱말을 알려 줍니다(`lehrer.js`의 `comb`). 상자는 한 단으로 나오고, 화면이 낮아 다 들어가지 않으면 두 단으로 바뀝니다(`lehrer.js`의 `place`). 빈칸 정답에는 그 빈칸의 해설(`DATA.t1`의 `e`)과 다른 보기가 저절로 나옵니다. 누르면 설명이 남아 있고, 다른 곳을 누르거나 Esc를 누르면 닫힙니다.
 - 문장 아래의 「문법 해설」 번호를 누르면 Grammatik 화면의 그 해설이 나옵니다. 「문법 표시」를 끄면 보이지 않습니다.
 - 직역과 번역은 버튼으로 가릴 수 있습니다. 가린 줄을 누르면 그 줄만 보입니다. Explikation을 연 채로 인쇄하면 독일어 · 직역 · 번역이 나오고, 가린 줄은 빠집니다. 다른 화면에서 인쇄하면 학생용과 같습니다.
+- 「수업 노트 PDF」(2026-12-29 선생님 요청): 제목 아래의 버튼을 누르면 그 텍스트의 설명을 모은 PDF를 저장합니다. 설명이 있는 말을 화면과 같은 색으로 표시한 본문, 빈칸 정답과 해설, 핵심 낱말, 분리동사와 전철, 전치사 결합, NVV, 문법 · 표현 순서입니다.
 - 선생님용에서 고른 답은 localStorage `soda-lehrer-ans|zdz-ans:텍스트 이름`에 따로 저장됩니다. 학생 답과 섞이지 않고 학습 저장 서버에도 올라가지 않습니다.
 
 ### 여는 방법과 열쇠
 
 - 주소 끝의 `?lehrer=1`은 이 탭의 sessionStorage `zdz:lehrer`에 남습니다(각 페이지의 `<script id="zl-boot">`). `?lehrer=0`으로 열거나 탭을 닫으면 학생용으로 돌아갑니다.
 - 관리자 화면이 남기는 선생님 통과 로그인이 없는 브라우저(학생)에서는 주소에 `?lehrer=1`을 붙여도 학생 화면 그대로이고, 선생님용이 있다는 표시도 나오지 않습니다. 관리자가 로그아웃하거나 그 브라우저에서 학생이 로그인하면 열려 있던 선생님용 탭도 바로 학생용으로 바뀝니다(`lehrer.js`의 `login()`).
-- 자료 `lehrer/<텍스트 이름>.bin`은 잠겨 있습니다: `iv(12) + AES-256-GCM(gzip(JSON))`, AAD `zdz-lehrer|<텍스트 이름>`. 모든 텍스트가 같은 열쇠를 씁니다.
+- 자료 `lehrer/<텍스트 이름>.bin`은 잠겨 있습니다: `iv(12) + AES-256-GCM(gzip(JSON))`, AAD `zdz-lehrer|<텍스트 이름>`. 모든 텍스트가 같은 열쇠를 씁니다. 수업 노트 `lehrer/<텍스트 이름>.notiz.bin`도 같은 열쇠로 잠겨 있고(`iv(12) + AES-256-GCM(PDF)`, AAD `zdz-notiz|<텍스트 이름>`), 버튼을 누를 때만 받습니다(`lehrer.js`의 `notiz`).
 - 열쇠는 `lehrer/key.json`에 SODA A2와 B1의 챕터 비밀번호로 감싸 두었습니다. 묶음 16개(A2 01과 B1 01, A2 02와 B1 02 …) 가운데 하나만 맞아도 열립니다. 관리자 화면은 등록된 챕터 비밀번호로 열쇠를 열어 선생님 통과 로그인(localStorage `soda-portal:session`, 12시간)의 `zk`에 넣습니다. 로그인한 지 12시간이 지난 브라우저에서는 학생용 화면에 「선생님 확인 안 됨」이 보입니다. 이때는 관리자 화면에서 다시 엽니다.
 - **SODA A2나 B1의 챕터 비밀번호를 모두 바꾸면 `key.json`도 다시 만들어야 합니다.** 아래 도구의 `key`를 씁니다. 텍스트 자료는 그대로입니다.
 
@@ -48,6 +49,13 @@ python3 tools/zdz-lehrer.py check  ../ZdZ --passwords 비밀번호.html         
 python3 tools/zdz-lehrer.py unpack ../ZdZ b2-08 b2-08.txt --passwords 비밀번호.html   # 글 파일로 풀기(새 텍스트는 빈 틀)
 python3 tools/zdz-lehrer.py pack   ../ZdZ b2-08 b2-08.txt --passwords 비밀번호.html   # 검사하고 다시 잠그기
 python3 tools/zdz-lehrer.py key    ../ZdZ --passwords 새비밀번호.html --old 예전비밀번호.html
+```
+
+자료를 고치거나 텍스트를 더한 뒤에는 수업 노트 PDF도 다시 만듭니다. 바뀐 텍스트만 새로 만들고, 쪽 모양과 자세한 설명은 SODA-LERNPORTAL `kurs/README.md`의 「수업 노트 PDF」에 있습니다. 노트가 없는 텍스트에서 버튼을 누르면 「이 텍스트의 수업 노트가 아직 없습니다」가 나옵니다.
+
+```
+python3 tools/notiz/notiz.py check ../ZdZ --passwords 비밀번호.html   # 다시 만들어야 하는 텍스트
+python3 tools/notiz/notiz.py make  ../ZdZ --passwords 비밀번호.html
 ```
 
 글 파일의 모양(`#0`은 제목):
