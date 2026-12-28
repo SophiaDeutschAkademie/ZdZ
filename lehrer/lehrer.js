@@ -65,24 +65,54 @@
   }
   /* 핵심 낱말: 동의어와 뉘앙스 차이가 있는 설명 */
   function kern(w) { return !!((w[3] && w[3].length) || (w[4] && w[4].length) || w[5] || (w[6] && w[6].length)); }
-  /* 독일어 줄: 설명이 있는 말(.le-w)과 빈칸의 정답(.le-g)을 표시합니다. 둘이 겹치면 겹친 자리는 두 표시를 함께 가집니다. 분리전철(.le-v)은 글자 색만 다릅니다 */
+  /* 본문의 낱말이 전치사 p 인지: für, fürs, dafür, wofür, füreinander */
+  var ZUS = { am: 'an', im: 'in', beim: 'bei', vom: 'von', zur: 'zu' };
+  function praep(t, p) { return ZUS[t.toLowerCase()] === p || new RegExp('^((da|wo|hier)r?)?' + p + '([msn]|r?einander)?$', 'i').test(t); }
+  /* 결합(x.c)에서 글자 색을 달리할 자리: NVV는 자리 모두, 나머지는 전치사만. zu gehören 의 zu 는 전치사가 아닙니다 */
+  function farbe(d, y, r) {
+    if (y[0] === 'n') return [r];
+    var out = [], t = d.slice(r[0], r[1]), re = /[A-Za-zÀ-ÖØ-öø-ÿ]+/g, m;
+    while ((m = re.exec(t))) if (praep(m[0], y[3]) && !(m[0].toLowerCase() === 'zu' && re.lastIndex < t.length)) out.push([r[0] + m.index, r[0] + re.lastIndex]);
+    return out;
+  }
+  /* 독일어 줄: 설명이 있는 말(.le-w)과 빈칸의 정답(.le-g)을 표시합니다. 둘이 겹치면 겹친 자리는 두 표시를 함께 가집니다. 분리전철(.le-v)과 전치사 결합 · NVV(.le-kb)는 글자 색만 다릅니다.
+     결합의 자리와 겹치는 말에는 결합 설명을 함께 달고(data-c), 다른 설명이 없는 자리에는 밑줄을 새로 긋습니다(.le-w.c) */
   function german(x) {
-    var d = x.d, at = [], out = '', pre = [], i, j, c;
-    (x.w || []).forEach(function (w) { (w[11] || []).forEach(function (v) { if (!v[8]) pre.push(v[10]); }); });
-    pre.sort(function (a, b) { return a[0] - b[0]; });
+    var d = x.d, at = [], out = '', col = {}, i, j, c, K = (x.c || []).map(function (y) { return spots(d, y[y.length - 1]) || []; });
+    function farbig(r, k) { for (var i = r[0]; i < r[1]; i++) col[i] = k; } /* 글자마다 색: 결합과 그 위에 분리전철 */
+    K.forEach(function (R, k) { R.forEach(function (r) { farbe(d, x.c[k], r).forEach(function (f) { farbig(f, 'le-kb'); }); }); });
+    (x.w || []).forEach(function (w) { (w[11] || []).forEach(function (v) { if (!v[8]) farbig(v[10], 'le-v'); }); });
     function txt(a, b) {
-      var o = '', k = a;
-      pre.forEach(function (r) { if (r[0] >= k && r[1] <= b) { o += esc(d.slice(k, r[0])) + '<span class="le-v">' + esc(d.slice(r[0], r[1])) + '</span>'; k = r[1]; } });
-      return o + esc(d.slice(k, b));
+      var o = '', i = a, k, t;
+      for (; i < b; i = k) {
+        for (k = i + 1; k < b && col[k] === col[i];) k++;
+        t = esc(d.slice(i, k)); o += col[i] ? '<span class="' + col[i] + '">' + t + '</span>' : t;
+      }
+      return o;
+    }
+    function cards(a, b, da) { /* a ~ b 에 걸친 결합의 번호. da = 이미 달린 번호 */
+      return K.map(function (R, k) { return R.some(function (r) { return r[0] < b && a < r[1]; }) || da && da.indexOf(String(k)) >= 0 ? k : ''; }).filter(function (k) { return k !== ''; }).join(' ');
     }
     for (i = 0; i <= d.length; i++) at.push(null);
-    (x.w || []).forEach(function (w, n) { (spots(d, w[1]) || []).forEach(function (r) { for (i = r[0]; i < r[1]; i++) at[i] = [n, 0]; }); });
-    (x.g || []).forEach(function (g) { for (i = g[1]; i < g[2]; i++) at[i] = [at[i] ? at[i][0] : -1, g[0]]; });
-    function same(a, b) { return a === b || (a && b && a[0] === b[0] && a[1] === b[1]); }
+    (x.w || []).forEach(function (w, n) { (spots(d, w[1]) || []).forEach(function (r) { var k = cards(r[0], r[1]); for (i = r[0]; i < r[1]; i++) at[i] = [n, 0, k]; }); });
+    (x.g || []).forEach(function (g) { for (i = g[1]; i < g[2]; i++) at[i] = [at[i] ? at[i][0] : -1, g[0], cards(g[1], g[2], at[i] && at[i][2].split(' '))]; });
+    K.forEach(function (R, k) {
+      R.forEach(function (r) {
+        for (i = r[0]; i < r[1]; i = j) {
+          for (j = i + 1; j < r[1] && !at[i] === !at[j];) j++;
+          if (at[i]) continue;
+          var a = i, b = j;
+          while (a < b && !LET.test(d.charAt(a))) a++;
+          while (a < b && !LET.test(d.charAt(b - 1))) b--;
+          for (; a < b; a++) at[a] = [-1, 0, String(k)];
+        }
+      });
+    });
+    function same(a, b) { return a === b || (a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]); }
     for (i = 0; i < d.length; i = j) {
       c = at[i]; for (j = i + 1; j < d.length && same(at[j], c);) j++;
       if (!c) { out += txt(i, j); continue; }
-      out += '<span class="' + (c[0] >= 0 ? 'le-w ' + (x.w[c[0]][0] === 'n' ? 'n' : 'g') + (kern(x.w[c[0]]) ? ' k' : '') : '') + (c[1] ? ' le-g' + (j - i < 24 ? ' nb' : '') : '') + '" tabindex="0"' + (c[0] >= 0 ? ' data-w="' + c[0] + '"' : '') + (c[1] ? ' data-g="' + c[1] + '"' : '') + '>' +
+      out += '<span class="' + (c[0] >= 0 ? 'le-w ' + (x.w[c[0]][0] === 'n' ? 'n' : 'g') + (kern(x.w[c[0]]) ? ' k' : '') : c[1] ? '' : 'le-w c') + (c[1] ? ' le-g' + (j - i < 24 ? ' nb' : '') : '') + '" tabindex="0"' + (c[0] >= 0 ? ' data-w="' + c[0] + '"' : '') + (c[1] ? ' data-g="' + c[1] + '"' : '') + (c[2] ? ' data-c="' + c[2] + '"' : '') + (c[0] >= 0 && (kern(x.w[c[0]]) || (x.w[c[0]][11] || []).length) ? ' data-h="1"' : '') + '>' +
         (c[1] ? '<i aria-hidden="true">' + c[1] + '</i>' : '') + txt(i, j) + '</span>';
     }
     return out;
@@ -149,9 +179,9 @@
   function build() {
     var t = T.s[0] || { d: $('#v2 h2').textContent, l: '', k: '' };
     V.innerHTML = '<div class="le-s le-hd" data-n="0"><h2 class="le-de" lang="de">' + german(t) + '</h2>' + (t.l ? two(t) : '') + '</div>' +
-      '<div class="le-bar"><p class="le-key"><span class="le-w n k">핵심 낱말</span><span class="le-w g">문법</span><span class="le-w n">낱말</span><span class="le-v">분리전철</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
+      '<div class="le-bar"><p class="le-key"><span class="le-w n k">핵심 낱말</span><span class="le-w g">문법</span><span class="le-w n">낱말</span><span class="le-v">분리전철</span><span class="le-kb">전치사 결합 · NVV</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
       '<div class="le-tg" role="group" aria-label="줄 가리기"><button type="button" data-m="l" aria-pressed="false">직역 가리기</button><button type="button" data-m="k" aria-pressed="false">번역 가리기</button></div>' +
-      '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + ' 색을 칠한 핵심 낱말에는 동의어와 뉘앙스 차이가, 분리동사에는 전철의 뜻과 다른 전철이 붙었을 때의 뜻이 나옵니다.<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
+      '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + ' 색을 칠한 핵심 낱말에는 동의어와 뉘앙스 차이가, 분리동사에는 다른 전철이 붙었을 때의 뜻이, 전치사 결합과 NVV에는 다른 전치사 · 동사와 쓸 때의 차이가 나옵니다.<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
       T.p.map(function (p) { var h = '', n; for (n = p[1]; n <= p[2]; n++) h += row(n); return '<div class="le-p' + (p[0] === 'q' ? ' q' : '') + '">' + h + '</div>'; }).join('') +
       '<div class="le-note"><h3>직역에 쓴 표시</h3><p>직역은 독일어 단어 순서를 그대로 따랐고, 낱말 묶음을 / 로 나눴습니다. 주문장의 동사는 ‘~습니다’로, 부문장 끝의 동사와 부정사는 기본형 ‘~다’로 적었습니다.</p><dl>' + legend() + '</dl></div>';
   }
@@ -212,7 +242,12 @@
     var pop = D.createElement('div'), at = null, pin = false, timer = 0;
     pop.className = 'le-pop'; pop.id = 'le-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true; B.appendChild(pop);
     function word(t) { return t && t.closest ? t.closest('.le-de .le-w, .le-de .le-g') : null; }
-    function mates(w) { return w.dataset.w == null ? [w] : $$('[data-w="' + w.dataset.w + '"]', w.closest('.le-de')); }
+    function mates(w) { /* 같은 설명의 자리와, 같은 결합에 드는 자리 */
+      var c = w.dataset.c ? w.dataset.c.split(' ') : [];
+      return $$('.le-w, .le-g', w.closest('.le-de')).filter(function (y) {
+        return y === w || w.dataset.w != null && y.dataset.w === w.dataset.w || c.some(function (k) { return (' ' + (y.dataset.c || '') + ' ').indexOf(' ' + k + ' ') >= 0; });
+      });
+    }
     function hide() {
       clearTimeout(timer);
       if (at) mates(at).forEach(function (x) { x.classList.remove('on'); x.removeAttribute('aria-describedby'); });
@@ -225,7 +260,7 @@
       var up, y, over = 0;
       pop.classList.remove('two', 'tight', 'over');
       var room = Math.max(r.top - 12 - top, H - r.bottom - 14);
-      if (W >= 820 && pop.offsetHeight > room && $('.le-c+.le-c, .le-va+.le-vb', pop)) pop.classList.add('two');
+      if (W >= 820 && pop.offsetHeight > room && $('.le-c+.le-c, .le-va+.le-vb, .le-ka+.le-kv', pop)) pop.classList.add('two');
       if (W >= 820 && pop.offsetHeight > room) pop.classList.add('tight');
       var pw = pop.offsetWidth, ph = pop.offsetHeight, cx = r.left + r.width / 2, x = Math.max(10, Math.min(cx - pw / 2, W - pw - 10));
       up = r.top - ph - 12 >= top; y = up ? r.top - ph - 11 : r.bottom + 11;
@@ -274,8 +309,27 @@
           }).join('') + '</div></div>' : '') + '</div>';
       }).join('');
     }
+    /* 결합 하나 = ['p', 표현, 종류, 전치사, 격, 느낌, 전치사의 뜻, 뜻, 예, [[표현, 전치사, 격, 느낌, 뜻, 예], …], 고르는 법, 본문, 자리]
+       또는 명사 + 동사 = ['n', 표현, 뜻, 한 낱말, 설명, [[표현, 뜻], …], 고르는 법, 본문, 자리] */
+    function comb(y, ort) { /* ort = 비교표를 볼 수 있는 본문의 낱말. 동의어나 전철 설명이 있어 이미 긴 상자에서는 비교표를 빼고 그 낱말을 알려 줍니다 */
+      function ex(t, p) { /* 표현에서 전치사만 색을 달리합니다. 뒤에서부터 찾습니다 */
+        var L = t.split(' '), i = L.length - 1;
+        while (i >= 0 && L[i] !== p) i--;
+        return '<b lang="de">' + L.map(function (w, j) { return p && j === i ? '<u>' + esc(w) + '</u>' : esc(w); }).join(' ') + '</b>';
+      }
+      var p = y[0] === 'p', R = y[p ? 9 : 5], rule = y[p ? 10 : 6], hier = y[p ? 11 : 7];
+      var h = '<div class="le-ks' + (ort ? ' kurz' : '') + '"><div class="le-ka"><p class="le-ph">' + ex(y[1], p ? y[3] : '') + (p && y[4] ? '<em>' + esc(y[4]) + '</em>' : '') + '<span class="c">' + (p ? esc(y[2]) : '명사 + 동사 (NVV)') + '</span></p>';
+      if (p) h += '<p class="le-kq"><span>' + esc(y[7]) + '</span>' + (y[8] ? '<span lang="de">' + esc(y[8]) + '</span>' : '') + '</p>' + (ort ? '' : '<p>' + mark(y[6]) + '</p>');
+      else h += '<p class="le-kq"><span>' + esc(y[2]) + '</span>' + (y[3] ? '<span class="le-k1">한 낱말로 <b lang="de">' + esc(y[3]) + '</b></span>' : '') + '</p><p>' + mark(y[4]) + '</p>';
+      if (hier) h += '<p class="le-kh">' + mark(hier) + '</p>';
+      if (ort) return h + (rule ? '<p>' + mark(rule) + '</p>' : '') + '<p class="le-kh">비교표는 본문의 <b lang="de">' + esc(ort) + '</b>에 있습니다.</p></div></div>';
+      return h + '</div><div class="le-kv"><h4>' + (p ? '다른 전치사와 비교' : '다른 전치사 · 동사와 비교') + '</h4><div class="le-kt">' + R.map(function (z) {
+        return p ? '<p><span>' + ex(z[0], z[1]) + (z[2] ? '<em>' + esc(z[2]) + '</em>' : '') + '</span><span>' + esc(z[4]) + '<small><i>' + esc(z[3]) + '</i>' + (z[5] ? ' <q lang="de">' + esc(z[5]) + '</q>' : '') + '</small></span></p>'
+          : '<p><b lang="de">' + esc(z[0]) + '</b><span>' + esc(z[1]) + '</span></p>';
+      }).join('') + '</div>' + (rule ? '<p class="le-kr"><strong>고르는 법</strong> ' + mark(rule) + '</p>' : '') + '</div></div>';
+    }
     function html(w) {
-      var h = '', g = GAP[w.dataset.g], x = w.dataset.w == null ? null : T.s[w.closest('.le-s').dataset.n].w[+w.dataset.w];
+      var h = '', g = GAP[w.dataset.g], S = T.s[w.closest('.le-s').dataset.n], x = w.dataset.w == null ? null : S.w[+w.dataset.w];
       if (g) h += '<div class="le-pg"><p class="le-ph"><b lang="de">' + ABC[g.a] + ') ' + esc(g.o[g.a]) + '</b><span class="gp">빈칸 ' + w.dataset.g + ' 정답</span></p><p>' + esc(g.e) + '</p><p class="le-op" lang="de">' + g.o.map(function (o, i) { return i === g.a ? '' : '<span>' + ABC[i] + ') ' + esc(o) + '</span>'; }).join('') + '</p></div>';
       if (x) {
         var c = part(x[3], x[4], x[5], x[7]), n = x[0] === 'n', v = x[11] && x[11].length;
@@ -284,6 +338,10 @@
             return '<div class="le-sub">' + head(y[0], '', 'k">핵심 낱말', y[7]) + '<p>' + esc(y[1]) + '</p>' + exs(y[6]) + part(y[2], y[3], y[4], y[5]) + '</div>';
           }).join('') + pre(x[11]) + '</div>';
       }
+      if (w.dataset.c) h += w.dataset.c.split(' ').map(function (k) {
+        var L = w.dataset.h ? $$('[data-c]:not([data-h])', w.closest('.le-de')).filter(function (y) { return (' ' + y.dataset.c + ' ').indexOf(' ' + k + ' ') >= 0; }) : [], o = L.filter(function (y) { return $('.le-kb', y); })[0] || L[0];
+        return comb(S.c[+k], o ? o.textContent.slice($('i', o) ? $('i', o).textContent.length : 0) : '');
+      }).join('');
       return h;
     }
     function open(w, px, down) {
