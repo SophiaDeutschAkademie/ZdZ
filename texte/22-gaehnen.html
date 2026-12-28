@@ -203,6 +203,15 @@ mark,.gn,.legend i,.notes li::before{-webkit-print-color-adjust:exact;print-colo
 .rf .ex b span{font-family:var(--serif)}
 .gr li>p.grt{margin:-.45em 0 .8em;font:.56em/1.6 var(--sans);color:#6B7682}
 @media print{.rf li .ex{display:none!important}}
+/* 빈칸 전체 비우기(학생용) */
+.ctl button:disabled{opacity:.45;background:#fff;cursor:default}
+.leer-m{position:fixed;left:var(--pl,50%);bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:32;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:12px;background:#141B24;color:#fff;font:500 15px/1.3 var(--sans);white-space:nowrap;box-shadow:0 10px 28px rgba(20,35,55,.28)}
+.leer-m button{font:600 14.5px/1 var(--sans);color:#141B24;background:#fff;border:0;border-radius:8px;padding:11px 14px;cursor:pointer}
+@media (max-width:959.98px){.leer-m{bottom:calc(82px + env(safe-area-inset-bottom))}}
+@media screen and (max-width:1200px){#leer .lw{display:none}}
+@media screen and (max-width:1140px){.top-in{column-gap:18px}#prt{font-size:0;gap:0;padding:8px 10px}}
+@media screen and (max-width:480px){.ctl{gap:6px}.ctl button{padding:8px 10px}.ctl button.sw{padding-left:43px}#prt{padding:8px 9px}}
+@media print{.leer-m{display:none!important}}
 </style>
 </head>
 <body id="xs5" class="marks">
@@ -326,6 +335,23 @@ GR.forEach(function(it){var li=document.createElement('li'),p=it.s.split('___');
 var ZK=(window.ZL&&ZL.t?'soda-lehrer-ans|':'')+'zdz-ans:'+location.pathname.replace(/^.*\//,'').replace(/\.html$/,''),zr=false;
 function zsave(){if(zr)return;var o={g:{}},n=0;Object.keys(gaps).forEach(function(k){if(gaps[k].v!==null){o.g[k]=gaps[k].v;n++;}});$$('#gr>li').forEach(function(li,i){if(li.dataset.v!=null){(o.x=o.x||{})[i]=+li.dataset.v;o.xv=GRV;n++;}});try{if(n)localStorage.setItem(ZK,JSON.stringify(o));else localStorage.removeItem(ZK);}catch(e){}}
 (function(){var o=null;try{o=JSON.parse(localStorage.getItem(ZK)||'null');}catch(e){}if(!o||typeof o!=='object')return;zr=true;try{Object.keys(o.g||{}).forEach(function(k){var g=gaps[k],v=o.g[k];if(g&&typeof v==='number'&&v>=0&&v<g.opts.length)setGap(k,v);});var gl=$$('#gr>li'),ox=o.x&&typeof o.x==='object'&&(o.xv||1)===GRV?o.x:{};Object.keys(ox).forEach(function(i){var li=gl[+i],v=ox[i],b=typeof v==='number'&&li&&li.querySelector('button[data-v="'+v+'"]');if(b&&li.dataset.v!==String(v))b.click();});}catch(e){}zr=false;})();
+/* 빈칸 전체 비우기(학생용, 2026-12-28): 보고 있는 화면(Text의 빈칸 · Aufgaben의 문법 문제)에 고른 답을 한 번에 비웁니다. 고른 답이 없으면 누를 수 없고, 비운 뒤 10초 동안 「되돌리기」로 되살릴 수 있습니다. 선생님용(ZL.t)에는 없습니다 */
+if(!(window.ZL&&ZL.t))(function(){var bt=document.createElement('button'),ms=document.createElement('div'),pr=$('#prt'),z0=zsave,tm=0,old=null;
+  bt.type='button';bt.id='leer';bt.className='prt';bt.title='이 화면의 빈칸에 고른 답을 모두 비웁니다';bt.setAttribute('aria-label','빈칸 전체 비우기');
+  bt.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 20H8.6l-4.5-4.5a1.4 1.4 0 0 1 0-2L13 4.6a1.9 1.9 0 0 1 2.7 0l3.7 3.7a1.9 1.9 0 0 1 0 2.7z"/><path d="m8.4 9.2 6.4 6.4"/><path d="M11.2 20H20"/></svg><span><span class="lw">빈칸 전체 </span>비우기</span>';pr.parentNode.insertBefore(bt,pr);
+  ms.className='leer-m';ms.hidden=true;ms.setAttribute('role','status');b.appendChild(ms);
+  function now(){return views.filter(function(v){return !v.hidden;})[0].id;}
+  function ans(id){return id==='v2'?Object.keys(gaps).filter(function(k){return gaps[k].v!==null;}).map(function(k){return [k,gaps[k].v];}):id==='v3'?$$('#gr>li').map(function(li,i){return [i,li.dataset.v];}).filter(function(x){return x[1]!=null;}):[];}
+  function put(id,l,on){var q=$$('#gr>li');zr=true;try{l.forEach(function(x){if(id==='v2'){if(!on||gaps[x[0]].v===null)setGap(x[0],on?x[1]:null);}else{var li=q[x[0]];if(on===(li.dataset.v==null))$('button[data-v="'+x[1]+'"]',li).click();}});}catch(e){}zr=false;zsave();}
+  function upd(){bt.disabled=!ans(now()).length;}
+  function hide(){clearTimeout(tm);ms.hidden=true;old=null;}
+  zsave=function(){z0();if(!zr)upd();};
+  vt.forEach(function(t){t.addEventListener('click',function(){hide();upd();});});
+  bt.addEventListener('click',function(){var id=now(),l=ans(id);if(!l.length)return;closePop();put(id,l,false);old={id:id,l:l};
+    ms.innerHTML='<span>빈칸 '+l.length+'곳을 비웠습니다.</span><button type="button">되돌리기</button>';ms.hidden=false;clearTimeout(tm);tm=setTimeout(hide,10000);
+    $('button',ms).addEventListener('click',function(){var o=old;hide();if(o)put(o.id,o.l,true);});});
+  upd();
+})();
 var tg=$('#tg');function setMarks(on){b.classList.toggle('marks',on);tg.setAttribute('aria-pressed',String(on));if(!on)closePop();}
 tg.addEventListener('click',function(){setMarks(!b.classList.contains('marks'));});
 var notes={};$$('#v4 .notes li').forEach(function(li){notes[li.dataset.n]=li;});
