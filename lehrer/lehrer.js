@@ -50,7 +50,7 @@
   var style = null;
   function css() {
     return style = style || new Promise(function (go) {
-      var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = HERE + 'lehrer.css'; l.onload = l.onerror = go; D.head.appendChild(l);
+      var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = HERE + 'lehrer.css?v=20270102'; l.onload = l.onerror = go; D.head.appendChild(l);
     });
   }
 
@@ -121,7 +121,7 @@
     for (i = 0; i < d.length; i = j) {
       c = at[i]; for (j = i + 1; j < d.length && same(at[j], c);) j++;
       if (!c) { out += txt(i, j); continue; }
-      out += '<span class="' + (c[0] >= 0 ? 'le-w ' + (x.w[c[0]][0] === 'n' ? 'n' : 'g') + (kern(x.w[c[0]]) ? ' k' : '') : c[1] ? '' : 'le-w c') + (c[1] ? ' le-g' + (j - i < 24 ? ' nb' : '') : '') + '" tabindex="0"' + (c[0] >= 0 ? ' data-w="' + c[0] + '"' : '') + (c[1] ? ' data-g="' + c[1] + '"' : '') + (c[2] ? ' data-c="' + c[2] + '"' : '') + (c[0] >= 0 && (kern(x.w[c[0]]) || (x.w[c[0]][11] || []).length) ? ' data-h="1"' : '') + '>' +
+      out += '<span class="' + (c[0] >= 0 ? 'le-w ' + (x.w[c[0]][0] === 'n' ? 'n' : 'g') + (kern(x.w[c[0]]) ? ' k' : '') : c[1] ? '' : 'le-w c') + (c[1] ? ' le-g' + (j - i < 24 ? ' nb' : '') : '') + '" tabindex="0"' + (c[0] >= 0 ? ' data-w="' + c[0] + '"' : '') + (c[1] ? ' data-g="' + c[1] + '"' : '') + (c[2] ? ' data-c="' + c[2] + '"' : '') + '>' +
         (c[1] ? '<i aria-hidden="true">' + c[1] + '</i>' : '') + txt(i, j) + '</span>';
     }
     return out;
@@ -325,7 +325,7 @@
       var up, y, over = 0;
       pop.classList.remove('two', 'tight', 'over');
       var room = Math.max(r.top - 12 - top, H - r.bottom - 14);
-      if (W >= 820 && pop.offsetHeight > room && $('.le-c+.le-c, .le-va+.le-vb, .le-ka+.le-kv', pop)) pop.classList.add('two');
+      if (W >= 820 && pop.offsetHeight > room && $('.le-c+.le-c, .le-va+.le-vb', pop)) pop.classList.add('two');
       if (W >= 820 && pop.offsetHeight > room) pop.classList.add('tight');
       var pw = pop.offsetWidth, ph = pop.offsetHeight, cx = r.left + r.width / 2, x = Math.max(10, Math.min(cx - pw / 2, W - pw - 10));
       up = r.top - ph - 12 >= top; y = up ? r.top - ph - 11 : r.bottom + 11;
@@ -374,40 +374,48 @@
           }).join('') + '</div></div>' : '') + '</div>';
       }).join('');
     }
-    /* 결합 하나 = ['p', 표현, 종류, 전치사, 격, 느낌, 전치사의 뜻, 뜻, 예, [[표현, 전치사, 격, 느낌, 뜻, 예], …], 고르는 법, 본문, 자리]
-       또는 명사 + 동사 = ['n', 표현, 뜻, 한 낱말, 설명, [[표현, 뜻], …], 고르는 법, 본문, 자리] */
-    function comb(y, ort) { /* ort = 비교표를 볼 수 있는 본문의 낱말. 동의어나 전철 설명이 있어 이미 긴 상자에서는 비교표를 빼고 그 낱말을 알려 줍니다 */
-      function ex(t, p) { /* 표현에서 전치사만 색을 달리합니다. 뒤에서부터 찾습니다 */
-        var L = t.split(' '), i = L.length - 1;
-        while (i >= 0 && L[i] !== p) i--;
-        return '<b lang="de">' + L.map(function (w, j) { return p && j === i ? '<u>' + esc(w) + '</u>' : esc(w); }).join(' ') + '</b>';
+    /* 결합 하나 = ['p', 표현, 종류, 전치사, 격, 느낌, 전치사의 뜻, 뜻, 예, [[견줄 표현, 전치사, 격, 느낌, 뜻, 예, 본문 말의 대비어, 견줄 말의 대비어]], 뉘앙스, 본문, 자리]
+       또는 명사 + 동사 = ['n', 표현, 뜻, 한 낱말, 설명, [[견줄 표현, 뜻, 본문 말의 대비어, 견줄 말의 대비어]], 뉘앙스, 본문, 자리]
+       본문의 말과 견줄 말 하나를 나란히 놓고, 위의 대비어와 아래의 뉘앙스 한 줄로 차이를 한눈에 보입니다. 전치사의 뜻과 설명은 자료에만 두고 상자에는 적지 않습니다.
+       SODA 과정의 kurs/kapitel.js 에 있는 ltComb 와 같은 모양입니다 */
+    function comb(y) {
+      var p = y[0] === 'p', R = y[p ? 9 : 5], z = R[0] || [], ART = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer)$/;
+      /* 수업 노트의 글(nz) {표현=뜻: [이럴 때, 쓰임, 예문, 번역]}. NVV의 쓰임과 예문은 여기에서 가져옵니다 */
+      var nz = ((T.nz && T.nz.x || {})[[y[1] + '=' + y[p ? 7 : 2]].concat(R.map(function (r) { return r[0] + '=' + r[p ? 4 : 1]; })).sort().join('|')] || {}).w || {};
+      function wort(t, pr, k, m, b, g) {
+        var e = /^(.*?)((?: \+ (?:\d격|부정사))+)$/.exec(t), q = nz[t + '=' + m] || [], w = e ? e[1] : t, c = k || (e ? e[2].slice(1) : p ? '' : (q[1] || '').replace(new RegExp('^' + w.split(' ').pop() + ' (?=\\+)'), ''));
+        return { T: w.split(' '), p: pr, k: c, m: m, b: b || q[2] || '', g: g || q[0] || '' };
       }
-      var p = y[0] === 'p', R = y[p ? 9 : 5], rule = y[p ? 10 : 6], hier = y[p ? 11 : 7];
-      var h = '<div class="le-ks' + (ort ? ' kurz' : '') + '"><div class="le-ka"><p class="le-ph">' + ex(y[1], p ? y[3] : '') + (p && y[4] ? '<em>' + esc(y[4]) + '</em>' : '') + '<span class="c">' + (p ? esc(y[2]) : '명사 + 동사 (NVV)') + '</span></p>';
-      if (p) h += '<p class="le-kq"><span>' + esc(y[7]) + '</span>' + (y[8] ? '<span lang="de">' + esc(y[8]) + '</span>' : '') + '</p>' + (ort ? '' : '<p>' + mark(y[6]) + '</p>');
-      else h += '<p class="le-kq"><span>' + esc(y[2]) + '</span>' + (y[3] ? '<span class="le-k1">한 낱말로 <b lang="de">' + esc(y[3]) + '</b></span>' : '') + '</p><p>' + mark(y[4]) + '</p>';
-      if (hier) h += '<p class="le-kh">' + mark(hier) + '</p>';
-      if (ort) return h + (rule ? '<p>' + mark(rule) + '</p>' : '') + '<p class="le-kh">비교표는 본문의 <b lang="de">' + esc(ort) + '</b>에 있습니다.</p></div></div>';
-      return h + '</div><div class="le-kv"><h4>' + (p ? '다른 전치사와 비교' : '다른 전치사 · 동사와 비교') + '</h4><div class="le-kt">' + R.map(function (z) {
-        return p ? '<p><span>' + ex(z[0], z[1]) + (z[2] ? '<em>' + esc(z[2]) + '</em>' : '') + '</span><span>' + esc(z[4]) + '<small><i>' + esc(z[3]) + '</i>' + (z[5] ? ' <q lang="de">' + esc(z[5]) + '</q>' : '') + '</small></span></p>'
-          : '<p><b lang="de">' + esc(z[0]) + '</b><span>' + esc(z[1]) + '</span></p>';
-      }).join('') + '</div>' + (rule ? '<p class="le-kr"><strong>고르는 법</strong> ' + mark(rule) + '</p>' : '') + '</div></div>';
+      var a = wort(y[1], p ? y[3] : '', p ? y[4] : '', y[p ? 7 : 2], p ? y[8] : '', z[p ? 6 : 2]), b = z.length ? wort(z[0], p ? z[1] : '', p ? z[2] : '', z[p ? 4 : 1], p ? z[5] : '', z[p ? 7 : 3]) : null;
+      /* 전치사와, 두 표현에서 서로 다른 낱말의 색을 달리합니다(eine Chance nutzen · eine Chance verpassen). 관사는 그것만 다를 때 */
+      function nur(x, o) { return x.T.filter(function (t) { return o.T.indexOf(t) < 0 && t !== x.p; }); }
+      var gl = b && a.T.some(function (t) { return t !== a.p && !ART.test(t) && b.T.indexOf(t) >= 0; }), ua = gl ? nur(a, b) : [], ub = gl ? nur(b, a) : [], viel = ua.concat(ub).some(function (t) { return !ART.test(t); });
+      function karte(x, u, ist) {
+        var at = x.p ? x.T.lastIndexOf(x.p) : -1;
+        return '<div class="le-kc' + (ist ? ' ist' : '') + '"><p class="le-kl"><strong>' + esc(x.g) + '</strong>' + (ist ? '<i>본문</i>' : '') + '</p><p class="le-ke"><b lang="de">' +
+          x.T.map(function (t, i) { return i === at || u.indexOf(t) >= 0 && !(viel && ART.test(t)) ? '<u>' + esc(t) + '</u>' : esc(t); }).join(' ') + '</b>' + (x.k ? '<em' + (p && !x.p ? ' class="x"' : '') + '>' + esc(x.k).replace(/\+ /g, '+\u00a0') + '</em>' : '') + '</p><p class="le-km">' + esc(x.m).replace(/\)(?=[가-힣])/g, ')\u2060') + '</p>' +
+          (ist && !p && y[3] ? '<p class="le-k1">= <b lang="de">' + esc(y[3]) + '</b></p>' : '') + (x.b ? '<p class="le-kx" lang="de">' + esc(x.b) + '</p>' : '') + '</div>';
+      }
+      var nu = y[p ? 10 : 6], hier = y[p ? 11 : 7];
+      return '<div class="le-ks"><p class="le-ph"><span class="c">' + (p ? esc(y[2]) : '명사 + 동사 (NVV)') + '</span></p><div class="le-k2">' + karte(a, ua, true) + (b ? karte(b, ub) : '') + '</div>' +
+        (nu ? '<p class="le-kn">' + mark(nu) + '</p>' : '') + (hier ? '<p class="le-kh">' + mark(hier) + '</p>' : '') + '</div>';
+    }
+    /* 결합 상자가 이미 말하는 뜻풀이(sich ärgern über + 4격은 ‘…’입니다.)뿐인 설명인지. 그런 설명은 상자 위에 되풀이하지 않습니다 */
+    function doppelt(x, C) {
+      var m = !kern(x) && !(x[9] && x[9].length) && !(x[11] && x[11].length) && /^(.+?)(?: \+ \d격)?[은는] ‘[^’]*’이?입니다\.$/.exec(x[2] || '');
+      return !!m && C.some(function (y) { return y[1] === m[1]; });
     }
     function html(w) {
-      var h = '', g = GAP[w.dataset.g], S = T.s[w.closest('.le-s').dataset.n], x = w.dataset.w == null ? null : S.w[+w.dataset.w];
+      var h = '', g = GAP[w.dataset.g], S = T.s[w.closest('.le-s').dataset.n], x = w.dataset.w == null ? null : S.w[+w.dataset.w], K = w.dataset.c ? w.dataset.c.split(' ').map(function (k) { return S.c[+k]; }) : [];
       if (g) h += '<div class="le-pg"><p class="le-ph"><b lang="de">' + ABC[g.a] + ') ' + esc(g.o[g.a]) + '</b><span class="gp">빈칸 ' + w.dataset.g + ' 정답</span></p><p>' + esc(g.e) + '</p><p class="le-op" lang="de">' + g.o.map(function (o, i) { return i === g.a ? '' : '<span>' + ABC[i] + ') ' + esc(o) + '</span>'; }).join('') + '</p></div>';
-      if (x) {
+      if (x && !doppelt(x, K)) {
         var c = part(x[3], x[4], x[5], x[7]), n = x[0] === 'n', v = x[11] && x[11].length;
         h += '<div>' + head(x[1].replace(/#\d+/g, ''), x[8], n && c ? 'k">핵심 낱말' : n && v ? 'v">' + (x[11][0][8] ? '비분리동사' : '분리동사') : n ? 'n">낱말' : 'g">문법', x[10]) +
           (x[2] ? '<p>' + esc(x[2]) + '</p>' : '') + exs(x[9]) + c + (x[6] || []).map(function (y) {
             return '<div class="le-sub">' + head(y[0], '', 'k">핵심 낱말', y[7]) + '<p>' + esc(y[1]) + '</p>' + exs(y[6]) + part(y[2], y[3], y[4], y[5]) + '</div>';
           }).join('') + pre(x[11]) + '</div>';
       }
-      if (w.dataset.c) h += w.dataset.c.split(' ').map(function (k) {
-        var L = w.dataset.h ? $$('[data-c]:not([data-h])', w.closest('.le-de')).filter(function (y) { return (' ' + y.dataset.c + ' ').indexOf(' ' + k + ' ') >= 0; }) : [], o = L.filter(function (y) { return $('.le-kb', y); })[0] || L[0];
-        return comb(S.c[+k], o ? o.textContent.slice($('i', o) ? $('i', o).textContent.length : 0) : '');
-      }).join('');
-      return h;
+      return h + K.map(comb).join('');
     }
     function open(w, px, down) {
       clearTimeout(timer);

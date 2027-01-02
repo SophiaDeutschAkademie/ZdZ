@@ -113,38 +113,35 @@ body:not(.marks) .le-gr{display:none}
 .le-vt b,.le-vt i,.le-vt span{align-self:baseline}
 .le-vt i{font:400 .84em/1.5 var(--sans);color:#6B7682}
 .le-vt span{font-size:.95em;line-height:1.55}
-/* 전치사 결합 · NVV: 전치사의 뜻, 다른 전치사 · 동사와 비교 */
-.le-ks:not(:first-child){margin-top:.75em;padding-top:.65em;border-top:1px solid #CBD4DD}
-.le-ks b{font:700 1em/1.5 var(--serif);color:var(--accent);word-break:normal}
-.le-ks .le-ph b{font-size:1.1em;color:inherit}
-.le-ks u{text-decoration:none;color:#17705F}
-.le-pop .le-ka p:not(.le-ph){font-size:.95em;line-height:1.6}
-.le-ka p:not(.le-ph) b{font-weight:600;color:#1F4872}
-.le-pop .le-ka .le-kq{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .9em;margin:.2em 0 .25em;padding:.25em .7em .3em;border-radius:7px;background:#EDF6F3}
-.le-kq span:first-child{font-weight:600}
-.le-kq span[lang]{font-family:var(--serif);font-weight:600;font-size:.95em;color:#1F4872;word-break:normal}
-.le-kq .le-k1{font-size:.93em;color:#46525F}
-.le-pop .le-ka .le-kh{margin-top:.2em;font-size:.9em;color:#46525F}
-.le-kv{margin-top:.55em}
-.le-kv h4{font:700 .78em/1.5 var(--sans);color:#125E4F;margin:0 0 .1em}
-.le-kt{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr);gap:.25em .9em}
-.le-kt p{display:contents}
-.le-kt p>*{align-self:baseline;font-size:.9em;line-height:1.5}
-.le-kt b{font-weight:600}
-.le-kt b+em{margin-left:.35em;font:400 .86em/1.5 var(--sans);color:#6B7682;white-space:nowrap}
-.le-kt small{display:block;font-size:.9em;line-height:1.45;color:#6B7682}
-.le-kt i{font-style:normal;margin-right:.5em}
-.le-kt q{quotes:none;font-family:var(--serif);font-weight:600;color:#4A5F7A;word-break:normal}
-.le-pop .le-kr{margin-top:.45em;padding-top:.4em;border-top:1px dashed #C4DBD4;font-size:.93em;line-height:1.58}
-.le-kr b{font-weight:600;color:#1F4872}
-.le-kr strong{margin-right:.25em;font-size:.88em;color:#125E4F}
+/* 전치사 결합 · NVV: 본문의 말과 견줄 말 하나를 나란히 */
+.le-ks:not(:first-child){margin-top:.75em;padding-top:.6em;border-top:1px solid #CBD4DD}
+.le-pop .le-ks .le-ph{margin-bottom:.35em}
+.le-k2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+.le-kc{min-width:0;padding:.42em .75em .55em;border:1px solid #D6DEE6;border-radius:9px;background:#F4F7FA}
+.le-kc.ist{border-color:#B5D9CE;background:#ECF6F2}
+.le-pop .le-kl{display:flex;align-items:baseline;justify-content:space-between;gap:.5em;line-height:1.45}
+.le-kl strong{font-size:1.02em;font-weight:700;color:#36496A}
+.le-kc.ist .le-kl strong{color:#0F5D4D}
+.le-kl i{flex:none;font:600 .72em/1.5 var(--sans);color:#4A8071}
+.le-pop .le-ke{margin-top:.18em;line-height:1.42}
+.le-ke b{margin-right:.3em;font:700 1.03em/1.42 var(--serif);color:var(--accent);word-break:normal;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.le-ke u{text-decoration:none;color:#14806A}
+.le-ke em{font-style:normal;font-size:.84em;color:#6B7682;display:inline-block}
+.le-ke em.x{font-weight:600;color:#14806A}
+.le-pop .le-km{font-size:.94em;line-height:1.5}
+.le-pop .le-k1{font-size:.88em;line-height:1.45;color:#6B7682}
+.le-k1 b{font-family:var(--serif);font-weight:600;color:#46525F;word-break:normal}
+.le-pop .le-kx{margin-top:.18em;font-family:var(--serif);font-size:.87em;font-weight:500;line-height:1.45;color:#4A5F7A;word-break:normal}
+.le-pop .le-kn{margin-top:.5em;font-size:.97em;line-height:1.55}
+.le-kn b{font-family:var(--serif);font-weight:700;color:#1F4872;word-break:normal}
+.le-pop .le-kh{margin-top:.2em;font-size:.88em;line-height:1.5;color:#46525F}
+.le-kh b{font-family:var(--serif);font-weight:600;color:#1F4872;word-break:normal}
+@media (max-width:480px){.le-k2{gap:6px}.le-kc{padding:6px 9px 8px}.le-pop .le-kl{flex-wrap:wrap;gap:0 6px}}
 .le-pop.two{width:min(56em,calc(100vw - 20px));max-width:none}
 .le-pop.two .le-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.7em;align-items:start}
 .le-pop.two .le-nu{margin-top:0}
 .le-pop.two .le-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.7em;align-items:start}
 .le-pop.two .le-vb{margin-top:0}
-.le-pop.two .le-ks:not(.kurz){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.7em;align-items:start}
-.le-pop.two .le-kv{margin-top:.2em}
 .le-pop.tight{padding:.55em .95em .65em;font-size:max(14.5px,calc(var(--fs)*.54));line-height:1.52}
 .le-pop.tight .le-cols{margin-top:.4em}
 .le-pop.tight .le-syn{padding-top:.3em}
@@ -152,9 +149,9 @@ body:not(.marks) .le-gr{display:none}
 .le-pop.tight .le-it+.le-it{margin-top:.25em}
 .le-pop.tight .le-nu{padding:.38em .8em .45em}
 .le-pop.tight .le-vs{margin-top:.4em;padding-top:.3em}
-.le-pop.tight .le-va p,.le-pop.tight .le-vt span,.le-pop.tight .le-ka p:not(.le-ph),.le-pop.tight .le-kr{line-height:1.46}
+.le-pop.tight .le-va p,.le-pop.tight .le-vt span,.le-pop.tight .le-kn{line-height:1.46}
+.le-pop.tight .le-kc{padding:.3em .7em .38em}
 .le-pop.tight .le-ks:not(:first-child){margin-top:.45em;padding-top:.4em}
-.le-pop.tight .le-kt{row-gap:.08em}
 
 .le .le-note{margin-top:1.4em;padding:1em 1.3em;border:1px solid var(--rule);border-radius:12px;background:#F7F9FB;font:400 max(13px,.5em)/1.7 var(--sans);color:#3A4552}
 .le .le-note h3{font:700 1em/1.5 var(--sans);color:var(--ink);margin:0 0 .3em}
