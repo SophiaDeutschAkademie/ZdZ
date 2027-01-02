@@ -46,6 +46,7 @@ article .le-de{font:400 .86em/1.62 var(--serif);color:var(--ink)}
 .le-gr button:hover{box-shadow:0 0 0 2px var(--accent)}
 body:not(.marks) .le-gr{display:none}
 .le p.le-old{font:600 .54em/1.6 var(--sans);color:#B3261E;margin-top:.35em}
+.le p.le-stand{font:400 15px/1.65 var(--sans);color:#B3261E;margin:0 0 20px}
 
 .le-w{cursor:help;text-decoration-line:underline;text-decoration-color:var(--gline);text-decoration-thickness:2px;text-underline-offset:.24em;text-decoration-skip-ink:none;border-radius:.15em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .12s}
 .le-w.n{text-decoration-color:var(--nline);text-decoration-style:dotted;text-decoration-thickness:3px}
@@ -175,7 +176,7 @@ article .le-de{font-size:.74em}
 .le .le-note{padding:.9em 1em}.le-note dl{grid-template-columns:minmax(0,1fr);gap:0}.le-note dd{margin-bottom:.4em}
 }
 @media print{
-.le-pop,.le-bar,.le-dl,.le .le-note,.le-gr,.le-old,.le-badge{display:none!important}
+.le-pop,.le-bar,.le-dl,.le .le-note,.le-gr,.le-old,.le-stand,.le-badge{display:none!important}
 body.le-on #v2,body.le-on #v2[hidden]{display:none!important}
 body.le-on #ve{display:block!important;max-width:none;margin:0;padding:0;font-size:12pt}
 .le h2.le-de{font-size:17pt;margin-bottom:4pt}

@@ -134,24 +134,78 @@
     return '<p class="le-ln le-l"><b>직역</b><span class="le-tx">' + literal(x.l) + '</span></p><p class="le-ln le-k"><b>번역</b><span class="le-tx">' + esc(x.k) + '</span></p>';
   }
   var notes = {};
-  function chips(x) {
-    var m = (x.m || []).filter(function (n) { return notes[n]; });
+  function chips(m) {
+    m = m.filter(function (n) { return notes[n]; });
     return m.length ? '<p class="le-gr"><b>문법 해설</b>' + m.map(function (n) {
       return '<button type="button" class="' + notes[n].className + '" data-n="' + n + '" title="' + esc($('b', notes[n]).textContent) + '" aria-label="문법 해설 ' + n + '번 보기">' + n + '</button>';
     }).join('') + '</p>' : '';
   }
-  /* 지금 본문(빈칸에는 정답). 본문을 고치고 자료를 고치지 않은 문장에는 알림을 붙입니다 */
-  function norm(t) { return t.replace(/\s+/g, ' ').trim(); }
-  var body = '';
-  function bodyText() {
-    var c = $('#v2 .body').cloneNode(true);
-    $$('.gap', c).forEach(function (g) { g.textContent = $('.ga', g).textContent; });
-    return norm(c.textContent);
+  /* ---------- 지금 본문에 맞추기 ----------
+     화면은 자료가 아니라 지금 본문을 따라갑니다. 본문에 글자 그대로 있는 문장은 자료의 직역 · 번역 · 설명을 쓰고, 본문을 고친 뒤 자료를 아직 고치지 않은 문장은
+     독일어만 보이고 알림을 붙입니다. 본문에서 빠진 문장은 보이지 않습니다. 빈칸과 문법 해설 번호도 지금 본문의 표시에서 찾습니다(해설 번호가 바뀌어도 맞습니다).
+     글을 읽는 방법과 문장을 나누는 방법은 SODA-LERNPORTAL tools/zdz-lehrer.py의 plain() · cut()과 같습니다 */
+  function absatz(p) { /* 문단 → 글(빈칸에는 정답)과 빈칸 · 문법 표시의 자리 [번호, 시작, 끝] */
+    var t = '', g = [], m = [];
+    function add(s) { s.split('').forEach(function (c) { if (!/\s/.test(c) || c === '\u00a0') t += c; else if (t && t.slice(-1) !== ' ') t += ' '; }); }
+    (function walk(el) {
+      [].forEach.call(el.childNodes, function (k) {
+        var a = t.length;
+        if (k.nodeType === 3) add(k.data);
+        else if (k.nodeType !== 1) return;
+        else if (k.classList.contains('gap')) { t += $('.ga', k).textContent.trim(); g.push([+$('.gn', k).textContent, a, t.length]); }
+        else { walk(k); if (k.tagName === 'MARK') m.push([+k.dataset.n, a, t.length]); }
+      });
+    })(p);
+    return { q: p.classList.contains('q'), t: t.replace(/ $/, ''), g: g, m: m };
   }
-  function row(n) {
-    var x = T.s[n];
-    return '<article class="le-s" data-n="' + n + '"><div class="le-no" aria-hidden="true">' + n + '</div><div class="le-bd"><p class="le-de" lang="de">' + german(x) + '</p>' + two(x) +
-      (body.indexOf(norm(x.d)) < 0 ? '<p class="le-old">본문에서 바뀐 문장입니다. 이 자료도 고쳐야 합니다.</p>' : '') + chips(x) + '</div></article>';
+  var AB = ['z. B.', 'd. h.', 'u. a.', 'Dr.', 'Prof.', 'bzw.', 'usw.', 'ca.', 'Nr.', 'St.', 'Mio.', 'Mrd.', 'v. Chr.', 'n. Chr.', 'i. A.'],
+    ORD = /^(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jahrhundert|Stock|Klasse|Lebensjahr|Geburtstag|Längengrad|\d)/;
+  function cut(t) { /* 문장 나누기 → [[시작, 끝], …] */
+    var out = [], a = 0, re = /[.!?…]+[“”"»)]*(?=\s)/g, m;
+    while ((m = re.exec(t))) {
+      var e = re.lastIndex, nx = t.slice(e).replace(/^\s+/, ''), le = t.slice(0, e);
+      if (!nx) break;
+      if (/(^|[^\d])\d{1,2}\.$/.test(le) && ORD.test(nx) || AB.some(function (x) { return le.slice(-x.length) === x; }) || / i\.$/.test(le) && /^A\./.test(nx) ||
+        /^– [A-Z]\.$/.test(t.slice(a, e)) || /^[a-zäöü]/.test(nx)) continue;
+      out.push([a, e]); a = t.length - nx.length;
+    }
+    if (t.slice(a).trim()) out.push([a, t.length]);
+    return out;
+  }
+  var STAND = { neu: 0, weg: 0 }; /* 직역이 아직 없는 문장과 본문에서 빠진 문장의 수 */
+  function plan() { /* 문단마다 { q: 질문 줄, r: [{ n: T.s의 자리, m: 문법 해설 번호, neu: 자료가 없는 문장 }, …] } */
+    var all = [], used = {}, last = 0, out;
+    T.p.forEach(function (p) { for (var n = p[1]; n <= p[2]; n++) all.push(n); });
+    function nb(s) { return s.replace(/\u00a0/g, ' '); }
+    function hit(t, i) { /* 본문의 i 자리에서 시작하는 자료 문장(아직 쓰지 않은 것 가운데 앞 문장 다음부터) */
+      var H = all.filter(function (n) { var d = nb(T.s[n].d); return !used[n] && t.substr(i, d.length) === d && (i + d.length === t.length || t.charAt(i + d.length) === ' '); });
+      return H.filter(function (n) { return n > last; })[0] || H[0] || 0;
+    }
+    out = $$('#v2 .body p').map(function (p) {
+      var A = absatz(p), t = nb(A.t), R = [], i = 0, j, n;
+      function put(key, a, e, neu) {
+        var x = T.s[key], g = A.g.filter(function (y) { return a <= y[1] && y[2] <= e; }).map(function (y) { return [y[0], y[1] - a, y[2] - a]; }), m = [];
+        A.m.forEach(function (y) { if (y[1] < e && y[2] > a && m.indexOf(y[0]) < 0) m.push(y[0]); });
+        x.g = g; R.push({ n: key, m: m.sort(function (b, c) { return b - c; }), neu: neu });
+      }
+      while (i < t.length) {
+        if ((n = hit(t, i))) { j = i + T.s[n].d.length; used[n] = 1; last = n; put(n, i, j); }
+        else {
+          for (j = i + 1; j < t.length && !(t.charAt(j - 1) === ' ' && hit(t, j));) j++;
+          cut(A.t.slice(i, j)).forEach(function (c) { var k = 'neu' + (++STAND.neu); T.s[k] = { d: A.t.slice(i + c[0], i + c[1]).trim(), l: '', k: '' }; put(k, i + c[0], i + c[1], 1); });
+        }
+        for (i = j; t.charAt(i) === ' ';) i++;
+      }
+      return { q: A.q, r: R };
+    });
+    all.forEach(function (n) { if (!used[n]) { STAND.weg++; delete T.s[n]; } });
+    return out;
+  }
+  var no = 0;
+  function row(r) {
+    var x = T.s[r.n];
+    return '<article class="le-s" data-n="' + r.n + '"><div class="le-no" aria-hidden="true">' + (++no) + '</div><div class="le-bd"><p class="le-de" lang="de">' + german(x) + '</p>' +
+      (r.neu ? '<p class="le-old">본문에서 바뀐 문장입니다. 직역과 번역은 아직 없습니다.</p>' : two(x)) + chips(r.m) + '</div></article>';
   }
 
   /* 「직역에 쓴 표시」: 이 텍스트의 직역에 나오는 표시만 설명합니다 */
@@ -186,13 +240,14 @@
   /* ---------- 화면 ---------- */
   var V, tab;
   function build() {
-    var t = T.s[0] || { d: $('#v2 h2').textContent, l: '', k: '' };
+    var t = T.s[0] || { d: $('#v2 h2').textContent, l: '', k: '' }, P = plan(), z = STAND;
     V.innerHTML = '<div class="le-s le-hd" data-n="0"><h2 class="le-de" lang="de">' + german(t) + '</h2>' + (t.l ? two(t) : '') +
       '<div class="le-dl"><button type="button" title="이 텍스트의 설명을 모은 수업 노트를 PDF로 내려받습니다"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.2M6.2 8.6 10 12.4l3.8-3.8M4 16.2h12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>수업 노트 PDF</span></button><p role="status"></p></div></div>' +
       '<div class="le-bar"><p class="le-key"><span class="le-w n k">핵심 낱말</span><span class="le-w g">문법</span><span class="le-w n">낱말</span><span class="le-v">분리전철</span><span class="le-kb">전치사 결합 · NVV</span><span class="le-g"><i>1</i>빈칸 정답</span></p>' +
       '<div class="le-tg" role="group" aria-label="줄 가리기"><button type="button" data-m="l" aria-pressed="false">직역 가리기</button><button type="button" data-m="k" aria-pressed="false">번역 가리기</button></div>' +
       '<p class="le-hint">' + (window.matchMedia && matchMedia('(hover: none)').matches ? '밑줄이 있는 말을 누르면 설명이 나옵니다.' : '밑줄이 있는 말에 마우스를 올리면 설명이 나옵니다. 누르면 설명이 그대로 남아 있습니다.') + ' 색을 칠한 핵심 낱말에는 동의어와 뉘앙스 차이가, 분리동사에는 다른 전철이 붙었을 때의 뜻이, 전치사 결합과 NVV에는 다른 전치사 · 동사와 쓸 때의 차이가 나옵니다.<span hidden> 가린 줄을 누르면 그 줄만 보입니다.</span></p></div>' +
-      T.p.map(function (p) { var h = '', n; for (n = p[1]; n <= p[2]; n++) h += row(n); return '<div class="le-p' + (p[0] === 'q' ? ' q' : '') + '">' + h + '</div>'; }).join('') +
+      (z.neu || z.weg ? '<p class="le-stand">' + (z.neu ? '본문을 고친 뒤 아직 맞추지 않은 자료입니다. 바뀐 문장 ' + z.neu + '개에는 직역 · 번역 · 낱말 설명이 없습니다. ' : '') + '수업 노트 PDF는 본문을 고치기 전에 만든 것입니다.</p>' : '') +
+      P.map(function (p) { return '<div class="le-p' + (p.q ? ' q' : '') + '">' + p.r.map(row).join('') + '</div>'; }).join('') +
       '<div class="le-note"><h3>직역에 쓴 표시</h3><p>직역은 독일어 단어 순서를 그대로 따랐고, 낱말 묶음을 / 로 나눴습니다. 주문장의 동사는 ‘~습니다’로, 부문장 끝의 동사와 부정사는 기본형 ‘~다’로 적었습니다.</p><dl>' + legend() + '</dl></div>';
   }
   function show() {
@@ -407,7 +462,7 @@
     try { if (!key()) throw 0; var r = await Promise.all([load(name), css()]); T = r[0]; } catch (e) { await css(); badge(false, FAIL); return; }
     $$('#v4 .notes li').forEach(function (li) { notes[li.dataset.n] = li; });
     badge(true, '선생님용 화면입니다. Explikation에 직역 · 번역 · 낱말 설명이 있습니다.');
-    body = bodyText(); tabs(); build(); tips(); noteBox(); notiz(name);
+    tabs(); build(); tips(); noteBox(); notiz(name);
     V.addEventListener('click', function (e) {
       var b = e.target.closest('.le-tg button'); if (b) { mask(b.dataset.m, b.getAttribute('aria-pressed') !== 'true'); return; }
       var p = e.target.closest('.no-l .le-l, .no-k .le-k'); if (p) p.classList.toggle('open');
